@@ -20,6 +20,7 @@ import {
   DEFAULT_SYSTEM_NAME,
   type AdminKeySlot,
   type DevicePlatform,
+  type EncryptedVaultEnvelope,
   type EncryptedVaultEnvelopeV2,
   type LogoType,
   type PublicAppEntry,
@@ -28,6 +29,19 @@ import {
   type WorkspaceMemberInfo,
 } from '../types/vault';
 import { db, handleFirestoreError, OperationType } from './firebase';
+
+export function getEnvelopeSignature(
+  env: EncryptedVaultEnvelope | null | undefined
+): string {
+  if (!env) return '';
+  if (env.version === 2) {
+    const slotSig = env.keySlots
+      .map((s) => `${s.id}:${s.updatedAt}:${s.wrappedDek.slice(0, 16)}`)
+      .join('|');
+    return `v2:${env.iv}:${env.ciphertext.length}:${env.ciphertext.slice(0, 64)}:${slotSig}`;
+  }
+  return `v1:${env.iv}:${env.ciphertext.length}:${env.ciphertext.slice(0, 64)}`;
+}
 
 export const DEFAULT_SHARED_WORKSPACE_ID = 'main';
 const BOOTSTRAPPED_ADMIN_EMAIL = 'krusodi.ns@gmail.com';
@@ -155,14 +169,20 @@ function sanitizePublicAppPayload(
   ownerId: string,
   memberUids: string[],
   app: PublicAppEntry,
-  index: number
+  index: number,
+  ensureUid?: string
 ): SanitizedPublicAppPayload {
   const cleanId = sanitizeDocId(app.id);
   const logoType: LogoType = VALID_LOGO_TYPES.has(app.logo_type)
     ? app.logo_type
     : 'preset_icon';
   const sortOrder = Math.min(Math.max(Math.trunc(app.sort_order ?? index), 0), 10000);
-  const cleanMembers = Array.from(new Set(memberUids.map(sanitizeDocId))).slice(0, 20);
+  const orderedSeed = [
+    ...(ensureUid ? [ensureUid] : []),
+    ownerId,
+    ...memberUids,
+  ].map(sanitizeDocId);
+  const cleanMembers = Array.from(new Set(orderedSeed)).slice(0, 20);
   if (cleanMembers.length === 0) cleanMembers.push(sanitizeDocId(ownerId));
 
   const base: SanitizedPublicAppPayload = {
@@ -942,18 +962,75 @@ export async function syncPublicAppsToFirestore(
     handleFirestoreError(error, OperationType.LIST, colPath);
   }
 
+  const indexRef = doc(db, 'workspaces', cleanWsId, 'publicState', 'index');
+  let idxSnap = null;
+  try {
+    idxSnap = await getDoc(indexRef);
+  } catch {
+    idxSnap = null;
+  }
+
   const existingIds = new Set(existingSnap.docs.map((d) => d.id));
-  const incomingIds: string[] = [];
-  const incomingIdSet = new Set<string>();
-  const batch = writeBatch(db);
+  const sanitizedApps = apps.map((app, index) =>
+    sanitizePublicAppPayload(cleanWsId, ownerId, memberUids, app, index, uid)
+  );
+  const incomingIds = sanitizedApps.map((a) => a.id);
+  const incomingIdSet = new Set<string>(incomingIds);
 
-  apps.forEach((app, index) => {
-    const sanitized = sanitizePublicAppPayload(cleanWsId, ownerId, memberUids, app, index);
-    incomingIds.push(sanitized.id);
-    incomingIdSet.add(sanitized.id);
+  // Check docs that already exist in Firestore even if uid was missing from their memberUids
+  const missingFromQueryIds = sanitizedApps
+    .map((a) => a.id)
+    .filter((id) => !existingIds.has(id));
+
+  const trulyExistingIds = new Set<string>(existingIds);
+  if (missingFromQueryIds.length > 0) {
+    const directChecks = await Promise.all(
+      missingFromQueryIds.map(async (appId) => {
+        try {
+          const snap = await getDoc(doc(db, 'workspaces', cleanWsId, 'publicApps', appId));
+          return snap.exists() ? appId : null;
+        } catch {
+          return null;
+        }
+      })
+    );
+    for (const foundId of directChecks) {
+      if (foundId) trulyExistingIds.add(foundId);
+    }
+  }
+
+  // Also detect obsolete docs tracked in publicState/index that weren't returned by uid query
+  const extraDeleteIds: string[] = [];
+  if (idxSnap && idxSnap.exists()) {
+    const idxAppIds: string[] = Array.isArray(idxSnap.data().appIds)
+      ? idxSnap.data().appIds.map(String)
+      : [];
+    const candidateDeleteIds = idxAppIds.filter(
+      (id) => VALID_ID_REGEX.test(id) && !existingIds.has(id) && !incomingIdSet.has(id)
+    );
+    if (candidateDeleteIds.length > 0) {
+      const checks = await Promise.all(
+        candidateDeleteIds.slice(0, 200).map(async (appId) => {
+          try {
+            const snap = await getDoc(doc(db, 'workspaces', cleanWsId, 'publicApps', appId));
+            return snap.exists() ? appId : null;
+          } catch {
+            return null;
+          }
+        })
+      );
+      for (const foundId of checks) {
+        if (foundId) extraDeleteIds.push(foundId);
+      }
+    }
+  }
+
+  type BatchOp = (batch: ReturnType<typeof writeBatch>) => void;
+  const ops: BatchOp[] = [];
+
+  sanitizedApps.forEach((sanitized) => {
     const docRef = doc(db, 'workspaces', cleanWsId, 'publicApps', sanitized.id);
-
-    if (existingIds.has(sanitized.id)) {
+    if (trulyExistingIds.has(sanitized.id)) {
       const updatePayload: Record<string, unknown> = {
         name: sanitized.name,
         logo_type: sanitized.logo_type,
@@ -968,41 +1045,58 @@ export async function syncPublicAppsToFirestore(
       if (sanitized.lastUsedAt !== undefined) {
         updatePayload.lastUsedAt = sanitized.lastUsedAt;
       }
-      batch.update(docRef, updatePayload);
+      ops.push((batch) => batch.update(docRef, updatePayload));
     } else {
-      batch.set(docRef, {
-        ...sanitized,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      ops.push((batch) =>
+        batch.set(docRef, {
+          ...sanitized,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        })
+      );
     }
   });
 
   for (const oldDoc of existingSnap.docs) {
     if (!incomingIdSet.has(oldDoc.id)) {
-      batch.delete(oldDoc.ref);
+      ops.push((batch) => batch.delete(oldDoc.ref));
     }
   }
 
-  const indexRef = doc(db, 'workspaces', cleanWsId, 'publicState', 'index');
-  const idxSnap = await getDoc(indexRef);
-  if (idxSnap.exists()) {
-    batch.update(indexRef, {
-      appIds: incomingIds.slice(0, 200),
-      updatedAt: serverTimestamp(),
-    });
+  for (const extraId of extraDeleteIds) {
+    ops.push((batch) =>
+      batch.delete(doc(db, 'workspaces', cleanWsId, 'publicApps', extraId))
+    );
+  }
+
+  if (idxSnap && idxSnap.exists()) {
+    ops.push((batch) =>
+      batch.update(indexRef, {
+        appIds: incomingIds.slice(0, 200),
+        updatedAt: serverTimestamp(),
+      })
+    );
   } else {
-    batch.set(indexRef, {
-      workspaceId: cleanWsId,
-      ownerId,
-      appIds: incomingIds.slice(0, 200),
-      deviceIds: [],
-      updatedAt: serverTimestamp(),
-    });
+    ops.push((batch) =>
+      batch.set(indexRef, {
+        workspaceId: cleanWsId,
+        ownerId,
+        appIds: incomingIds.slice(0, 200),
+        deviceIds: [],
+        updatedAt: serverTimestamp(),
+      })
+    );
   }
 
   try {
-    await batch.commit();
+    const CHUNK_SIZE = 450;
+    for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
+      const batch = writeBatch(db);
+      for (const op of ops.slice(i, i + CHUNK_SIZE)) {
+        op(batch);
+      }
+      await batch.commit();
+    }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, colPath);
   }
@@ -1271,14 +1365,19 @@ export async function fetchCloudWorkspaceState(
   };
 }
 
+export interface SnapshotSyncMeta {
+  hasPendingWrites: boolean;
+  fromCache: boolean;
+}
+
 export function subscribeCloudWorkspace(
   uid: string,
   workspaceId: string,
   callbacks: {
     onSystemName: (name: string) => void;
     onMembersChanged: (memberUids: string[]) => void;
-    onPublicApps: (apps: PublicAppEntry[]) => void;
-    onEnvelope: (envelope: EncryptedVaultEnvelopeV2) => void;
+    onPublicApps: (apps: PublicAppEntry[], meta: SnapshotSyncMeta) => void;
+    onEnvelope: (envelope: EncryptedVaultEnvelopeV2, meta: SnapshotSyncMeta) => void;
     onDevices: (devices: SyncedDeviceInfo[]) => void;
     onError: (err: Error) => void;
   }
@@ -1337,7 +1436,10 @@ export function subscribeCloudWorkspace(
           };
         })
         .sort((a, b) => a.sort_order - b.sort_order);
-      callbacks.onPublicApps(apps);
+      callbacks.onPublicApps(apps, {
+        hasPendingWrites: snap.metadata.hasPendingWrites,
+        fromCache: snap.metadata.fromCache,
+      });
     },
     (error) => {
       try {
@@ -1363,16 +1465,22 @@ export function subscribeCloudWorkspace(
         Array.isArray(v.keySlots) &&
         v.keySlots.length > 0
       ) {
-        callbacks.onEnvelope({
-          version: 2,
-          kdf: 'PBKDF2-SHA256',
-          iterations: Number(v.iterations ?? 600000),
-          cipher: 'AES-256-GCM',
-          iv: v.iv,
-          ciphertext: v.ciphertext,
-          keySlots: v.keySlots as AdminKeySlot[],
-          updatedAt: Number(v.clientUpdatedAt ?? toEpochMs(v.updatedAt, Date.now())),
-        });
+        callbacks.onEnvelope(
+          {
+            version: 2,
+            kdf: 'PBKDF2-SHA256',
+            iterations: Number(v.iterations ?? 600000),
+            cipher: 'AES-256-GCM',
+            iv: v.iv,
+            ciphertext: v.ciphertext,
+            keySlots: v.keySlots as AdminKeySlot[],
+            updatedAt: Number(v.clientUpdatedAt ?? toEpochMs(v.updatedAt, Date.now())),
+          },
+          {
+            hasPendingWrites: snap.metadata.hasPendingWrites,
+            fromCache: snap.metadata.fromCache,
+          }
+        );
       }
     },
     (error) => {

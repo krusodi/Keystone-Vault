@@ -747,15 +747,22 @@ export function SystemSettingsView({
 
               {isWorkspaceOwner && workspaceInvites.length > 0 && (
                 <div className="divide-y divide-sky-200/70 dark:divide-sky-900/50 border border-sky-200/80 dark:border-sky-900/60 rounded-lg bg-white dark:bg-slate-900 overflow-hidden">
-                  {workspaceInvites.map((inv) => {
+                  {workspaceInvites.map((inv, idx) => {
                     const shareUrl = `${window.location.origin}/?ws=${encodeURIComponent(inv.workspaceId)}&invite=${encodeURIComponent(inv.id)}`;
                     return (
                       <div
                         key={inv.id}
                         className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
                       >
-                        <div className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                          {inv.id}
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                            {inv.id}
+                          </span>
+                          {idx === 0 && (
+                            <span className="text-sky-600 dark:text-sky-400 font-medium">
+                              (พร้อมใช้งานข้ามเครื่อง)
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-1.5">
                           <button
@@ -773,12 +780,12 @@ export function SystemSettingsView({
                             type="button"
                             onClick={async () => {
                               await navigator.clipboard?.writeText(shareUrl);
-                              setInviteCopyNotice('คัดลอกลิงก์เชิญสำหรับเปิดบนอุปกรณ์อื่นแล้ว');
+                              setInviteCopyNotice('คัดลอกลิงก์เชิญสำหรับเปิดบนอุปกรณ์อื่นแล้ว — เปิดลิงก์นี้บนเครื่องอื่นเพื่อซิงก์ทันที');
                             }}
-                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 hover:bg-sky-100 cursor-pointer"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer"
                           >
                             <Link2 className="w-3 h-3" />
-                            <span>คัดลอกลิงก์</span>
+                            <span>คัดลอกลิงก์เปิดบนเครื่องอื่น</span>
                           </button>
                           <button
                             type="button"

@@ -50,6 +50,7 @@ import {
   createWorkspaceInvite,
   DEFAULT_SHARED_WORKSPACE_ID,
   fetchCloudWorkspaceState,
+  getEnvelopeSignature,
   getLocalDeviceIdentity,
   getSavedWorkspaceId,
   joinWorkspaceWithCode,
@@ -205,6 +206,8 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const pendingActionRef = useRef<'add' | 'settings' | null>(null);
   const envelopeRef = useRef(envelope);
+  const lastLocalEnvelopeSigRef = useRef<string>('');
+  const cloudWriteQueueRef = useRef<Promise<void>>(Promise.resolve());
   const publicAppsRef = useRef(publicApps);
   const systemNameRef = useRef(systemName);
   const isUnlockedRef = useRef(isUnlocked);
@@ -425,7 +428,7 @@ export default function App() {
         lastDeviceHeartbeat = Date.now();
         if (cancelled) return;
 
-        const [cloud, members, invites] = await Promise.all([
+        let [cloud, members, invites] = await Promise.all([
           fetchCloudWorkspaceState(uid, access.workspaceId),
           listWorkspaceMembers(uid, access.workspaceId, access.isOwner).catch(() => []),
           access.isOwner
@@ -433,6 +436,16 @@ export default function App() {
             : Promise.resolve([]),
         ]);
         if (cancelled) return;
+
+        if (access.isOwner && invites.length === 0) {
+          const initialInvite = await createWorkspaceInvite(
+            uid,
+            access.workspaceId
+          ).catch(() => null);
+          if (initialInvite && !cancelled) {
+            invites = [initialInvite];
+          }
+        }
 
         setWorkspaceMembers(members);
         setWorkspaceInvites(invites);
@@ -445,6 +458,7 @@ export default function App() {
 
         const localEnv = envelopeRef.current;
         const localSource = getPublicAppsSource();
+        const hasUnpushedLocalChanges = localSource === 'user';
         const sameVault = Boolean(
           localEnv?.version === 2 &&
             cloud.envelope?.version === 2 &&
@@ -452,20 +466,33 @@ export default function App() {
               cloud.envelope!.keySlots.some((cs) => cs.id === ls.id)
             )
         );
+        const envelopeDiffers =
+          getEnvelopeSignature(localEnv) !== getEnvelopeSignature(cloud.envelope);
 
         const pushingNewerSameVault = Boolean(
           localEnv &&
             localEnv.version === 2 &&
             (!cloud.envelope ||
-              (sameVault && localEnv.updatedAt > cloud.envelope.updatedAt))
+              (sameVault &&
+                hasUnpushedLocalChanges &&
+                localEnv.updatedAt > cloud.envelope.updatedAt))
         );
 
         if (cloud.envelope) {
-          if (
+          if (pushingNewerSameVault && localEnv && localEnv.version === 2) {
+            lastLocalEnvelopeSigRef.current = getEnvelopeSignature(localEnv);
+            await saveEncryptedVaultToFirestore(uid, access.workspaceId, localEnv);
+            await syncPublicAppsToFirestore(
+              uid,
+              access.workspaceId,
+              publicAppsRef.current
+            );
+            savePublicApps(publicAppsRef.current, 'cloud');
+          } else if (
             !localEnv ||
             localEnv.version !== 2 ||
             !sameVault ||
-            cloud.envelope.updatedAt > localEnv.updatedAt
+            envelopeDiffers
           ) {
             saveStoredEnvelope(cloud.envelope);
             envelopeRef.current = cloud.envelope;
@@ -473,18 +500,9 @@ export default function App() {
             if (isUnlockedRef.current && dekRef.current) {
               await applyRemoteEncryptedEnvelope(cloud.envelope);
             }
-          } else if (sameVault && localEnv.updatedAt > cloud.envelope.updatedAt) {
-            await saveEncryptedVaultToFirestore(uid, access.workspaceId, localEnv);
-            if (localSource !== 'sample') {
-              await syncPublicAppsToFirestore(
-                uid,
-                access.workspaceId,
-                publicAppsRef.current
-              );
-              savePublicApps(publicAppsRef.current, 'cloud');
-            }
           }
         } else if (localEnv && localEnv.version === 2) {
+          lastLocalEnvelopeSigRef.current = getEnvelopeSignature(localEnv);
           await saveEncryptedVaultToFirestore(uid, access.workspaceId, localEnv);
           if (localSource !== 'sample' || !cloud.hasSyncedPublicApps) {
             await syncPublicAppsToFirestore(
@@ -528,32 +546,73 @@ export default function App() {
               setIsWorkspaceOwner(false);
               return;
             }
-            if (access.isOwner) {
-              propagateWorkspaceMembersToDocs(
-                access.workspaceId,
-                memberUids,
-                uid
-              ).catch(() => {});
-            }
+            propagateWorkspaceMembersToDocs(
+              access.workspaceId,
+              memberUids,
+              access.isOwner ? uid : undefined
+            ).catch(() => {});
             listWorkspaceMembers(uid, access.workspaceId, access.isOwner)
               .then((list) => {
                 if (!cancelled) setWorkspaceMembers(list);
               })
               .catch(() => {});
           },
-          onPublicApps: (cloudApps) => {
+          onPublicApps: (cloudApps, meta) => {
             savePublicApps(cloudApps, 'cloud');
             setPublicApps(cloudApps);
-          },
-          onEnvelope: (cloudEnv) => {
-            const curr = envelopeRef.current;
-            if (!curr || cloudEnv.updatedAt > curr.updatedAt) {
-              saveStoredEnvelope(cloudEnv);
-              envelopeRef.current = cloudEnv;
-              setEnvelope(cloudEnv);
-              if (isUnlockedRef.current && dekRef.current) {
-                void applyRemoteEncryptedEnvelope(cloudEnv);
+            if (isUnlockedRef.current && cloudApps.length > 0) {
+              const cloudUsageById = new Map<string, number>();
+              for (const item of cloudApps) {
+                if (typeof item.lastUsedAt === 'number') {
+                  cloudUsageById.set(item.id, item.lastUsedAt);
+                }
               }
+              if (cloudUsageById.size > 0) {
+                setVaultApps((prev) => {
+                  let changed = false;
+                  const updated = prev.map((app) => {
+                    const remoteUsed = cloudUsageById.get(app.id);
+                    if (
+                      typeof remoteUsed === 'number' &&
+                      remoteUsed > (app.lastUsedAt ?? 0)
+                    ) {
+                      changed = true;
+                      return { ...app, lastUsedAt: remoteUsed };
+                    }
+                    return app;
+                  });
+                  return changed ? updated : prev;
+                });
+              }
+            }
+            if (!meta.hasPendingWrites && !meta.fromCache) {
+              setSyncStatus('synced');
+            }
+          },
+          onEnvelope: (cloudEnv, meta) => {
+            const curr = envelopeRef.current;
+            const remoteSig = getEnvelopeSignature(cloudEnv);
+            const currSig = getEnvelopeSignature(curr);
+            if (remoteSig === currSig) {
+              if (!meta.hasPendingWrites && !meta.fromCache) {
+                setSyncStatus('synced');
+              }
+              return;
+            }
+            if (remoteSig === lastLocalEnvelopeSigRef.current) {
+              if (!meta.hasPendingWrites && !meta.fromCache) {
+                setSyncStatus('synced');
+              }
+              return;
+            }
+            saveStoredEnvelope(cloudEnv);
+            envelopeRef.current = cloudEnv;
+            setEnvelope(cloudEnv);
+            if (isUnlockedRef.current && dekRef.current) {
+              void applyRemoteEncryptedEnvelope(cloudEnv);
+            }
+            if (!meta.hasPendingWrites && !meta.fromCache) {
+              setSyncStatus('synced');
             }
           },
           onDevices: (devices) => {
@@ -665,6 +724,7 @@ export default function App() {
       };
 
       const nextEnvelope = await encryptVaultWithDek(payload, dek, keySlots);
+      lastLocalEnvelopeSigRef.current = getEnvelopeSignature(nextEnvelope);
       saveStoredEnvelope(nextEnvelope);
       envelopeRef.current = nextEnvelope;
       setEnvelope(nextEnvelope);
@@ -678,28 +738,33 @@ export default function App() {
         (firebaseUser.isAnonymous || firebaseUser.emailVerified) &&
         !needsInviteRef.current
       ) {
+        const targetUid = firebaseUser.uid;
+        const targetWs = workspaceIdRef.current;
         setSyncStatus('syncing');
-        try {
-          await saveEncryptedVaultToFirestore(
-            firebaseUser.uid,
-            workspaceIdRef.current,
-            nextEnvelope
-          );
-          await syncPublicAppsToFirestore(
-            firebaseUser.uid,
-            workspaceIdRef.current,
-            nextPublic
-          );
-          setSyncStatus('synced');
-        } catch (err) {
-          const raw = err instanceof Error ? err.message : String(err);
-          setSyncStatus(
-            'error',
-            raw.includes('Quota exceeded')
-              ? 'โควตาการใช้งาน Firestore วันนี้เต็มแล้ว'
-              : 'บันทึกในเครื่องแล้ว แต่ซิงก์ Firebase ไม่สำเร็จ'
-          );
-        }
+        const runSync = async () => {
+          try {
+            await saveEncryptedVaultToFirestore(targetUid, targetWs, nextEnvelope);
+            await syncPublicAppsToFirestore(targetUid, targetWs, nextPublic);
+            if (
+              getEnvelopeSignature(envelopeRef.current) ===
+              getEnvelopeSignature(nextEnvelope)
+            ) {
+              savePublicApps(nextPublic, 'cloud');
+            }
+            setSyncStatus('synced');
+          } catch (err) {
+            const raw = err instanceof Error ? err.message : String(err);
+            setSyncStatus(
+              'error',
+              raw.includes('Quota exceeded')
+                ? 'โควตาการใช้งาน Firestore วันนี้เต็มแล้ว'
+                : 'บันทึกในเครื่องแล้ว แต่ซิงก์ Firebase ไม่สำเร็จ'
+            );
+          }
+        };
+        const queued = cloudWriteQueueRef.current.then(runSync, runSync);
+        cloudWriteQueueRef.current = queued;
+        await queued;
       }
     },
     [firebaseUser, setSyncStatus]
@@ -903,18 +968,41 @@ export default function App() {
       !needsInviteRef.current
     ) {
       if (res.wasMigratedFromV1) {
-        saveEncryptedVaultToFirestore(
-          firebaseUser.uid,
-          workspaceIdRef.current,
-          res.envelope
-        ).catch(() => {});
+        lastLocalEnvelopeSigRef.current = getEnvelopeSignature(res.envelope);
+        const queued = cloudWriteQueueRef.current.then(
+          () =>
+            saveEncryptedVaultToFirestore(
+              firebaseUser.uid,
+              workspaceIdRef.current,
+              res.envelope
+            ),
+          () =>
+            saveEncryptedVaultToFirestore(
+              firebaseUser.uid,
+              workspaceIdRef.current,
+              res.envelope
+            )
+        );
+        cloudWriteQueueRef.current = queued;
+        queued.catch(() => {});
       }
       if (res.wasMigratedFromV1 || publicAppsDiffer) {
-        syncPublicAppsToFirestore(
-          firebaseUser.uid,
-          workspaceIdRef.current,
-          nextPublic
-        ).catch(() => {});
+        const queuedApps = cloudWriteQueueRef.current.then(
+          () =>
+            syncPublicAppsToFirestore(
+              firebaseUser.uid,
+              workspaceIdRef.current,
+              nextPublic
+            ),
+          () =>
+            syncPublicAppsToFirestore(
+              firebaseUser.uid,
+              workspaceIdRef.current,
+              nextPublic
+            )
+        );
+        cloudWriteQueueRef.current = queuedApps;
+        queuedApps.catch(() => {});
       }
     }
 
@@ -929,6 +1017,7 @@ export default function App() {
     const res = await decryptVaultWithSession(imported, masterPassword, adminId);
     const sorted = [...res.payload.apps].sort((a, b) => a.sort_order - b.sort_order);
 
+    lastLocalEnvelopeSigRef.current = getEnvelopeSignature(res.envelope);
     saveStoredEnvelope(res.envelope);
     envelopeRef.current = res.envelope;
     setEnvelope(res.envelope);
@@ -963,16 +1052,15 @@ export default function App() {
       (firebaseUser.isAnonymous || firebaseUser.emailVerified) &&
       !needsInviteRef.current
     ) {
-      saveEncryptedVaultToFirestore(
-        firebaseUser.uid,
-        workspaceIdRef.current,
-        res.envelope
-      ).catch(() => {});
-      syncPublicAppsToFirestore(
-        firebaseUser.uid,
-        workspaceIdRef.current,
-        nextPublic
-      ).catch(() => {});
+      const targetUid = firebaseUser.uid;
+      const targetWs = workspaceIdRef.current;
+      const runImportSync = async () => {
+        await saveEncryptedVaultToFirestore(targetUid, targetWs, res.envelope);
+        await syncPublicAppsToFirestore(targetUid, targetWs, nextPublic);
+      };
+      const queued = cloudWriteQueueRef.current.then(runImportSync, runImportSync);
+      cloudWriteQueueRef.current = queued;
+      queued.catch(() => {});
     }
 
     fulfillPendingAction();
@@ -1188,25 +1276,33 @@ export default function App() {
     ) {
       return;
     }
+    const targetUid = firebaseUser.uid;
     const wsId = workspaceIdRef.current;
     setSyncStatus('syncing');
-    try {
-      await registerConnectedDevice(firebaseUser.uid, wsId);
-      await saveCloudSystemName(wsId, systemName);
-      await syncPublicAppsToFirestore(firebaseUser.uid, wsId, publicApps);
-      if (envelope && envelope.version === 2) {
-        await saveEncryptedVaultToFirestore(firebaseUser.uid, wsId, envelope);
+    const runManual = async () => {
+      try {
+        await registerConnectedDevice(targetUid, wsId);
+        await saveCloudSystemName(wsId, systemNameRef.current);
+        await syncPublicAppsToFirestore(targetUid, wsId, publicAppsRef.current);
+        const latestEnv = envelopeRef.current;
+        if (latestEnv && latestEnv.version === 2) {
+          lastLocalEnvelopeSigRef.current = getEnvelopeSignature(latestEnv);
+          await saveEncryptedVaultToFirestore(targetUid, wsId, latestEnv);
+        }
+        setSyncStatus('synced');
+      } catch (err) {
+        const raw = err instanceof Error ? err.message : String(err);
+        setSyncStatus(
+          'error',
+          raw.includes('Quota exceeded')
+            ? 'โควตาการใช้งาน Firestore วันนี้เต็มแล้ว'
+            : 'ซิงก์ข้อมูลขึ้น Firebase ไม่สำเร็จ'
+        );
       }
-      setSyncStatus('synced');
-    } catch (err) {
-      const raw = err instanceof Error ? err.message : String(err);
-      setSyncStatus(
-        'error',
-        raw.includes('Quota exceeded')
-          ? 'โควตาการใช้งาน Firestore วันนี้เต็มแล้ว'
-          : 'ซิงก์ข้อมูลขึ้น Firebase ไม่สำเร็จ'
-      );
-    }
+    };
+    const queued = cloudWriteQueueRef.current.then(runManual, runManual);
+    cloudWriteQueueRef.current = queued;
+    await queued;
   }
 
   async function handleRemoveDevice(deviceId: string) {
@@ -2033,10 +2129,10 @@ export default function App() {
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                    เชื่อมต่ออุปกรณ์นี้เข้าฐานข้อมูลร่วม (ไม่ต้องใช้บัญชี Google)
+                    พบฐานข้อมูลกลางบน Firebase แล้ว — เชื่อมต่อเครื่องนี้เข้าฐานข้อมูลเดียวกัน
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                    วางลิงก์เชิญ หรือกรอกรหัสเชื่อมต่อ (KV-XXXX-XXXX-XXXX) จากเครื่องหลักเพื่อซิงก์ทันที หรือสร้างฐานข้อมูลใหม่สำหรับอุปกรณ์นี้
+                    เปิดลิงก์เชิญจากเครื่องหลัก หรือวางลิงก์/รหัสเชื่อมต่อ (KV-XXXX-XXXX-XXXX) เพื่อดึงและซิงก์รายการแอปแบบ Real-time ให้เหมือนกันทุกเครื่อง (แนะนำ)
                   </p>
                 </div>
               </div>
