@@ -124,7 +124,7 @@ export function getFaviconUrl(targetUrl: string): string | null {
   }
   try {
     const parsed = new URL(validation.normalizedUrl);
-    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=128`;
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=256`;
   } catch {
     return null;
   }

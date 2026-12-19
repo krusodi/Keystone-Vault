@@ -113,13 +113,19 @@ export function AppLogo({
 
   const sizeClass =
     size === 'sm'
-      ? 'w-10 h-10 rounded-[12px]'
+      ? 'w-14 h-14 sm:w-16 sm:h-16 rounded-[16px]'
       : size === 'lg'
-        ? 'w-16 h-16 rounded-[18px]'
-        : 'w-12 h-12 rounded-[14px]';
+        ? 'w-28 h-28 sm:w-32 sm:h-32 rounded-[24px] sm:rounded-[28px]'
+        : 'w-16 h-16 sm:w-20 sm:h-20 rounded-[18px] sm:rounded-[20px]';
 
   const iconSizeClass =
-    size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-7 h-7' : 'w-5 h-5';
+    size === 'sm'
+      ? 'w-7 h-7 sm:w-8 sm:h-8'
+      : size === 'lg'
+        ? 'w-14 h-14 sm:w-16 sm:h-16'
+        : 'w-8 h-8 sm:w-10 sm:h-10';
+
+  const imgPaddingClass = size === 'lg' ? 'p-2.5' : 'p-2';
 
   let resolvedSrc: string | null = null;
   if (logoType === 'upload' && isSafeImageUrl(logoValue)) {
@@ -143,7 +149,7 @@ export function AppLogo({
           src={resolvedSrc}
           alt={`โลโก้ ${name}`}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-contain p-1.5"
+          className={`w-full h-full object-contain ${imgPaddingClass}`}
           onError={() => setImgFailed(true)}
         />
       </div>
@@ -172,7 +178,11 @@ export function AppLogo({
   return (
     <div
       className={`${sizeClass} shrink-0 bg-gradient-to-br ${gradientClass} text-white shadow-sm flex items-center justify-center font-semibold ${
-        size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-base'
+        size === 'lg'
+          ? 'text-5xl sm:text-6xl'
+          : size === 'sm'
+            ? 'text-xl sm:text-2xl'
+            : 'text-2xl sm:text-3xl'
       }`}
       aria-label={`ตัวอักษรย่อ ${name}`}
     >

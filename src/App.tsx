@@ -2493,7 +2493,7 @@ export default function App() {
                 )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-3.5 sm:gap-5">
                 {filteredHomeApps.map((app) => {
                   const urlCheck = validateTargetUrl(app.target_url);
                   const theme = getCategoryTheme(app.category);
@@ -2501,7 +2501,7 @@ export default function App() {
                     return (
                       <div
                         key={app.id}
-                        className="relative overflow-hidden bg-white/80 dark:bg-slate-900/80 border-2 border-slate-200 dark:border-slate-800 rounded-[20px] p-4 sm:p-5 min-h-[144px] sm:min-h-[158px] flex flex-col items-center justify-center text-center gap-3 opacity-60"
+                        className="relative overflow-hidden bg-white/80 dark:bg-slate-900/80 border-2 border-slate-200 dark:border-slate-800 rounded-[20px] p-4 sm:p-5 min-h-[192px] sm:min-h-[216px] flex flex-col items-center justify-center text-center gap-3.5 opacity-60"
                       >
                         <AppLogo
                           name={app.name}
@@ -2524,13 +2524,13 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => handleLaunchPublicApp(app)}
-                      className={`group relative overflow-hidden bg-white/95 dark:bg-[#1a243b]/95 border-2 ${theme.tileBorderClass} rounded-[20px] p-4 sm:p-5 min-h-[144px] sm:min-h-[158px] flex flex-col items-center justify-center text-center gap-3 shadow-pastel transition-all duration-200 hover:-translate-y-1.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#65C7F7] ${theme.tileHoverClass}`}
+                      className={`group relative overflow-hidden bg-white/95 dark:bg-[#1a243b]/95 border-2 ${theme.tileBorderClass} rounded-[20px] p-4 sm:p-5 min-h-[192px] sm:min-h-[216px] flex flex-col items-center justify-center text-center gap-3.5 shadow-pastel transition-all duration-200 hover:-translate-y-1.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#65C7F7] ${theme.tileHoverClass}`}
                     >
                       <span
                         aria-hidden="true"
                         className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.topBarClass} opacity-90 group-hover:opacity-100 transition-opacity`}
                       />
-                      <div className={`rounded-[18px] transition-all duration-200 group-hover:scale-105 ${theme.iconGlowClass}`}>
+                      <div className={`rounded-[24px] sm:rounded-[28px] transition-all duration-200 group-hover:scale-105 ${theme.iconGlowClass}`}>
                         <AppLogo
                           name={app.name}
                           logoType={app.logo_type}
@@ -2539,7 +2539,7 @@ export default function App() {
                           size="lg"
                         />
                       </div>
-                      <span className="text-[15px] font-semibold text-[#334155] dark:text-slate-100 transition-colors line-clamp-2 leading-snug">
+                      <span className="text-[15px] sm:text-base font-semibold text-[#334155] dark:text-slate-100 transition-colors line-clamp-2 leading-snug">
                         {app.name}
                       </span>
                     </a>
