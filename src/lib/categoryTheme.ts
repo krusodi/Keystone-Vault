@@ -1,76 +1,90 @@
 export interface CategoryVisualTheme {
   topBarClass: string;
+  tileBorderClass: string;
   tileHoverClass: string;
   iconGlowClass: string;
   textAccentClass: string;
+  softSurfaceClass: string;
   monogramClass: string;
 }
 
 const CATEGORY_THEMES: Array<{ keywords: string[]; theme: CategoryVisualTheme }> = [
   {
-    keywords: ['งาน', 'work', 'office'],
+    keywords: ['งาน', 'work', 'office', 'เรียน', 'school', 'วิชา'],
     theme: {
-      topBarClass: 'from-blue-500 via-indigo-500 to-sky-400',
+      topBarClass: 'from-[#65C7F7] via-[#A7D8F5] to-[#B8E8CE]',
+      tileBorderClass: 'border-[#A7D8F5]/80 dark:border-sky-800/70',
       tileHoverClass:
-        'hover:border-blue-400/80 dark:hover:border-blue-400/60 hover:bg-gradient-to-b hover:from-white hover:to-blue-50/70 dark:hover:from-slate-900 dark:hover:to-blue-950/30 hover:shadow-md hover:shadow-blue-500/10',
-      iconGlowClass: 'group-hover:ring-4 group-hover:ring-blue-500/15',
-      textAccentClass: 'text-blue-600 dark:text-blue-400',
-      monogramClass: 'from-blue-500 to-indigo-600',
+        'hover:border-[#65C7F7] dark:hover:border-sky-500/80 hover:bg-gradient-to-b hover:from-white hover:to-[#EBF7FE] dark:hover:from-slate-900 dark:hover:to-sky-950/35 hover:shadow-[0_14px_28px_-10px_rgba(101,199,247,0.45)]',
+      iconGlowClass: 'group-hover:ring-4 group-hover:ring-[#A7D8F5]/60',
+      textAccentClass: 'text-sky-700 dark:text-sky-300',
+      softSurfaceClass: 'bg-[#A7D8F5]/25 dark:bg-sky-950/40',
+      monogramClass: 'from-[#65C7F7] to-sky-500',
     },
   },
   {
-    keywords: ['พัฒนา', 'dev', 'code', 'tech', 'ซอฟต์แวร์'],
+    keywords: ['พัฒนา', 'dev', 'code', 'tech', 'ซอฟต์แวร์', 'คอม'],
     theme: {
-      topBarClass: 'from-violet-500 via-purple-500 to-indigo-500',
+      topBarClass: 'from-[#D8C9FF] via-[#A7D8F5] to-[#C4B5FD]',
+      tileBorderClass: 'border-[#D8C9FF]/90 dark:border-violet-800/70',
       tileHoverClass:
-        'hover:border-violet-400/80 dark:hover:border-violet-400/60 hover:bg-gradient-to-b hover:from-white hover:to-violet-50/70 dark:hover:from-slate-900 dark:hover:to-violet-950/30 hover:shadow-md hover:shadow-violet-500/10',
-      iconGlowClass: 'group-hover:ring-4 group-hover:ring-violet-500/15',
-      textAccentClass: 'text-violet-600 dark:text-violet-400',
-      monogramClass: 'from-violet-500 to-purple-600',
+        'hover:border-[#B69DFF] dark:hover:border-violet-500/80 hover:bg-gradient-to-b hover:from-white hover:to-[#F3EEFF] dark:hover:from-slate-900 dark:hover:to-violet-950/35 hover:shadow-[0_14px_28px_-10px_rgba(182,157,255,0.45)]',
+      iconGlowClass: 'group-hover:ring-4 group-hover:ring-[#D8C9FF]/70',
+      textAccentClass: 'text-violet-700 dark:text-violet-300',
+      softSurfaceClass: 'bg-[#D8C9FF]/30 dark:bg-violet-950/40',
+      monogramClass: 'from-[#A78BFA] to-[#8B7CF6]',
     },
   },
   {
-    keywords: ['การเงิน', 'ธนาคาร', 'finance', 'bank', 'money'],
+    keywords: ['การเงิน', 'ธนาคาร', 'finance', 'bank', 'money', 'สหกรณ์'],
     theme: {
-      topBarClass: 'from-emerald-500 via-teal-500 to-cyan-500',
+      topBarClass: 'from-[#B8E8CE] via-[#86EFAC] to-[#A7D8F5]',
+      tileBorderClass: 'border-[#B8E8CE] dark:border-emerald-800/70',
       tileHoverClass:
-        'hover:border-emerald-400/80 dark:hover:border-emerald-400/60 hover:bg-gradient-to-b hover:from-white hover:to-emerald-50/70 dark:hover:from-slate-900 dark:hover:to-emerald-950/30 hover:shadow-md hover:shadow-emerald-500/10',
-      iconGlowClass: 'group-hover:ring-4 group-hover:ring-emerald-500/15',
-      textAccentClass: 'text-emerald-600 dark:text-emerald-400',
-      monogramClass: 'from-emerald-500 to-teal-600',
+        'hover:border-[#6FD1A3] dark:hover:border-emerald-500/80 hover:bg-gradient-to-b hover:from-white hover:to-[#ECFBF3] dark:hover:from-slate-900 dark:hover:to-emerald-950/35 hover:shadow-[0_14px_28px_-10px_rgba(111,209,163,0.42)]',
+      iconGlowClass: 'group-hover:ring-4 group-hover:ring-[#B8E8CE]/75',
+      textAccentClass: 'text-emerald-700 dark:text-emerald-300',
+      softSurfaceClass: 'bg-[#B8E8CE]/35 dark:bg-emerald-950/40',
+      monogramClass: 'from-[#4EC995] to-teal-500',
     },
   },
   {
-    keywords: ['ออกแบบ', 'design', 'art', 'creative'],
+    keywords: ['ออกแบบ', 'design', 'art', 'creative', 'ศิลปะ'],
     theme: {
-      topBarClass: 'from-rose-500 via-pink-500 to-orange-400',
+      topBarClass: 'from-[#FFBFD3] via-[#FFD2B5] to-[#FFE69A]',
+      tileBorderClass: 'border-[#FFBFD3]/90 dark:border-pink-800/70',
       tileHoverClass:
-        'hover:border-rose-400/80 dark:hover:border-rose-400/60 hover:bg-gradient-to-b hover:from-white hover:to-rose-50/70 dark:hover:from-slate-900 dark:hover:to-rose-950/30 hover:shadow-md hover:shadow-rose-500/10',
-      iconGlowClass: 'group-hover:ring-4 group-hover:ring-rose-500/15',
-      textAccentClass: 'text-rose-600 dark:text-rose-400',
-      monogramClass: 'from-rose-500 to-pink-600',
+        'hover:border-[#FF97B8] dark:hover:border-pink-500/80 hover:bg-gradient-to-b hover:from-white hover:to-[#FFF0F5] dark:hover:from-slate-900 dark:hover:to-pink-950/35 hover:shadow-[0_14px_28px_-10px_rgba(255,151,184,0.42)]',
+      iconGlowClass: 'group-hover:ring-4 group-hover:ring-[#FFBFD3]/70',
+      textAccentClass: 'text-pink-700 dark:text-pink-300',
+      softSurfaceClass: 'bg-[#FFBFD3]/30 dark:bg-pink-950/40',
+      monogramClass: 'from-[#F98EB2] to-[#FB923C]',
     },
   },
   {
-    keywords: ['โซเชียล', 'สื่อสาร', 'chat', 'social', 'mail'],
+    keywords: ['โซเชียล', 'สื่อสาร', 'chat', 'social', 'mail', 'อีเมล', 'จดหมาย'],
     theme: {
-      topBarClass: 'from-amber-400 via-orange-500 to-rose-400',
+      topBarClass: 'from-[#FFE69A] via-[#FFD2B5] to-[#FFBFD3]',
+      tileBorderClass: 'border-[#FFE69A] dark:border-amber-800/70',
       tileHoverClass:
-        'hover:border-amber-400/80 dark:hover:border-amber-400/60 hover:bg-gradient-to-b hover:from-white hover:to-amber-50/70 dark:hover:from-slate-900 dark:hover:to-amber-950/30 hover:shadow-md hover:shadow-amber-500/10',
-      iconGlowClass: 'group-hover:ring-4 group-hover:ring-amber-500/15',
-      textAccentClass: 'text-amber-600 dark:text-amber-400',
-      monogramClass: 'from-amber-500 to-orange-600',
+        'hover:border-[#F8C95B] dark:hover:border-amber-500/80 hover:bg-gradient-to-b hover:from-white hover:to-[#FFF9E6] dark:hover:from-slate-900 dark:hover:to-amber-950/35 hover:shadow-[0_14px_28px_-10px_rgba(248,201,91,0.42)]',
+      iconGlowClass: 'group-hover:ring-4 group-hover:ring-[#FFE69A]/75',
+      textAccentClass: 'text-amber-700 dark:text-amber-300',
+      softSurfaceClass: 'bg-[#FFE69A]/35 dark:bg-amber-950/40',
+      monogramClass: 'from-[#FBBF24] to-[#FB923C]',
     },
   },
   {
-    keywords: ['คลาวด์', 'เซิร์ฟเวอร์', 'cloud', 'server', 'infra'],
+    keywords: ['คลาวด์', 'เซิร์ฟเวอร์', 'cloud', 'server', 'infra', 'สื่อ'],
     theme: {
-      topBarClass: 'from-cyan-500 via-sky-500 to-blue-500',
+      topBarClass: 'from-[#65C7F7] via-[#D8C9FF] to-[#FFBFD3]',
+      tileBorderClass: 'border-[#A7D8F5]/85 dark:border-cyan-800/70',
       tileHoverClass:
-        'hover:border-cyan-400/80 dark:hover:border-cyan-400/60 hover:bg-gradient-to-b hover:from-white hover:to-cyan-50/70 dark:hover:from-slate-900 dark:hover:to-cyan-950/30 hover:shadow-md hover:shadow-cyan-500/10',
-      iconGlowClass: 'group-hover:ring-4 group-hover:ring-cyan-500/15',
-      textAccentClass: 'text-cyan-600 dark:text-cyan-400',
-      monogramClass: 'from-cyan-500 to-sky-600',
+        'hover:border-[#65C7F7] dark:hover:border-cyan-500/80 hover:bg-gradient-to-b hover:from-white hover:to-[#EEF8FF] dark:hover:from-slate-900 dark:hover:to-cyan-950/35 hover:shadow-[0_14px_28px_-10px_rgba(101,199,247,0.42)]',
+      iconGlowClass: 'group-hover:ring-4 group-hover:ring-[#A7D8F5]/70',
+      textAccentClass: 'text-sky-700 dark:text-cyan-300',
+      softSurfaceClass: 'bg-[#A7D8F5]/25 dark:bg-cyan-950/40',
+      monogramClass: 'from-[#38BDF8] to-[#65C7F7]',
     },
   },
 ];
@@ -97,12 +111,12 @@ export function getCategoryTheme(category: string): CategoryVisualTheme {
 }
 
 const MONOGRAM_GRADIENTS = [
-  'from-blue-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-violet-500 to-purple-600',
-  'from-rose-500 to-pink-600',
-  'from-amber-500 to-orange-600',
-  'from-cyan-500 to-sky-600',
+  'from-[#65C7F7] to-sky-500',
+  'from-[#4EC995] to-teal-500',
+  'from-[#A78BFA] to-[#8B7CF6]',
+  'from-[#F98EB2] to-[#F472B6]',
+  'from-[#FBBF24] to-[#FB923C]',
+  'from-[#38BDF8] to-[#818CF8]',
 ];
 
 export function getMonogramGradient(name: string): string {

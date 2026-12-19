@@ -182,7 +182,7 @@ function sanitizePublicAppPayload(
     ownerId,
     ...memberUids,
   ].map(sanitizeDocId);
-  const cleanMembers = Array.from(new Set(orderedSeed)).slice(0, 20);
+  const cleanMembers = Array.from(new Set(orderedSeed)).slice(0, 100);
   if (cleanMembers.length === 0) cleanMembers.push(sanitizeDocId(ownerId));
 
   const base: SanitizedPublicAppPayload = {
@@ -497,6 +497,88 @@ async function bootstrapOwnedSharedWorkspace(
   };
 }
 
+async function propagateIndexMembershipForUid(
+  uid: string,
+  workspaceId: string
+): Promise<void> {
+  try {
+    const idxSnap = await getDoc(doc(db, 'workspaces', workspaceId, 'publicState', 'index'));
+    if (idxSnap.exists()) {
+      const idxData = idxSnap.data();
+      const appIds: string[] = Array.isArray(idxData.appIds)
+        ? idxData.appIds.map(String)
+        : [];
+      const deviceIds: string[] = Array.isArray(idxData.deviceIds)
+        ? idxData.deviceIds.map(String)
+        : [];
+
+      const updates: Array<Promise<unknown>> = [];
+      appIds.slice(0, 200).forEach((appId) => {
+        updates.push(
+          updateDoc(doc(db, 'workspaces', workspaceId, 'publicApps', appId), {
+            memberUids: arrayUnion(uid),
+            updatedAt: serverTimestamp(),
+          })
+        );
+      });
+      deviceIds.slice(0, 50).forEach((devId) => {
+        updates.push(
+          updateDoc(doc(db, 'workspaces', workspaceId, 'devices', devId), {
+            memberUids: arrayUnion(uid),
+            updatedAt: serverTimestamp(),
+          })
+        );
+      });
+      if (updates.length > 0) {
+        await Promise.allSettled(updates);
+      }
+    }
+  } catch {
+    // Non-fatal if some doc was concurrently deleted
+  }
+}
+
+async function joinMainWorkspaceAutomatically(
+  uid: string,
+  label: string,
+  workspaceOwnerId: string,
+  existingMemberUids: string[]
+): Promise<void> {
+  const cleanWsId = DEFAULT_SHARED_WORKSPACE_ID;
+  const memberRef = doc(db, 'workspaces', cleanWsId, 'members', uid);
+  const existingMemberSnap = await getDoc(memberRef);
+
+  if (!existingMemberSnap.exists() || !existingMemberUids.includes(uid)) {
+    const batch = writeBatch(db);
+    if (!existingMemberSnap.exists()) {
+      batch.set(memberRef, {
+        uid,
+        workspaceId: cleanWsId,
+        workspaceOwnerId,
+        role: 'member',
+        label: (label.trim() || 'อุปกรณ์ร่วม').slice(0, 60),
+        inviteToken: 'auto-main',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    if (!existingMemberUids.includes(uid) && existingMemberUids.length < 100) {
+      batch.update(doc(db, 'workspaces', cleanWsId), {
+        memberUids: arrayUnion(uid),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    try {
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `workspaces/${cleanWsId}`);
+    }
+  }
+
+  await propagateIndexMembershipForUid(uid, cleanWsId);
+  saveWorkspaceId(cleanWsId);
+}
+
 export async function resolveSharedWorkspaceAccess(
   uid: string,
   userEmail: string | null | undefined,
@@ -548,7 +630,55 @@ export async function resolveSharedWorkspaceAccess(
   const personalWsId = `ws-${sanitizeDocId(uid.slice(0, 16))}`;
   const isBootstrappedOwner = userEmail === BOOTSTRAPPED_ADMIN_EMAIL;
 
-  if (cleanWsId === DEFAULT_SHARED_WORKSPACE_ID || cleanWsId === personalWsId) {
+  if (cleanWsId === DEFAULT_SHARED_WORKSPACE_ID) {
+    let existingMainSnap = null;
+    try {
+      existingMainSnap = await getDoc(doc(db, 'workspaces', cleanWsId));
+    } catch {
+      existingMainSnap = null;
+    }
+
+    if (existingMainSnap && existingMainSnap.exists()) {
+      const data = existingMainSnap.data();
+      const ownerId = String(data.ownerId ?? uid);
+      const existingMembers = Array.isArray(data.memberUids)
+        ? (data.memberUids as string[]).map(String)
+        : [ownerId];
+      const sysName =
+        typeof data.systemName === 'string' && data.systemName.trim()
+          ? sanitizeSystemName(data.systemName)
+          : DEFAULT_SYSTEM_NAME;
+
+      await joinMainWorkspaceAutomatically(
+        uid,
+        getLocalDeviceIdentity().deviceName,
+        ownerId,
+        existingMembers
+      );
+
+      const updatedMembers = existingMembers.includes(uid)
+        ? existingMembers
+        : [...existingMembers, uid].slice(0, 100);
+
+      return {
+        status: 'connected',
+        workspaceId: cleanWsId,
+        ownerId,
+        isOwner: ownerId === uid,
+        memberUids: updatedMembers,
+        systemName: sysName,
+      };
+    }
+
+    return bootstrapOwnedSharedWorkspace(
+      uid,
+      cleanWsId,
+      fallbackSystemName,
+      allowLegacyMigration && isBootstrappedOwner
+    );
+  }
+
+  if (cleanWsId === personalWsId) {
     return bootstrapOwnedSharedWorkspace(
       uid,
       cleanWsId,
@@ -793,7 +923,7 @@ export async function propagateWorkspaceMembersToDocs(
   ownerUid?: string
 ): Promise<void> {
   const cleanWsId = sanitizeDocId(workspaceId);
-  const cleanMembers = Array.from(new Set(memberUids.map(sanitizeDocId))).slice(0, 20);
+  const cleanMembers = Array.from(new Set(memberUids.map(sanitizeDocId))).slice(0, 100);
   if (cleanMembers.length === 0) return;
 
   try {
@@ -1137,7 +1267,7 @@ export async function registerConnectedDevice(
 ): Promise<string> {
   const cleanWsId = sanitizeDocId(workspaceId);
   const { memberUids } = await getWorkspaceMetadata(uid, cleanWsId);
-  const cleanMembers = Array.from(new Set([...memberUids, uid].map(sanitizeDocId))).slice(0, 20);
+  const cleanMembers = Array.from(new Set([...memberUids, uid].map(sanitizeDocId))).slice(0, 100);
 
   const device = getLocalDeviceIdentity();
   const path = `workspaces/${cleanWsId}/devices/${device.id}`;

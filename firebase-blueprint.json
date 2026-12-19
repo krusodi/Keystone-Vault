@@ -291,7 +291,7 @@
         },
         "memberUids": {
           "type": "array",
-          "description": "Bounded list (1-20) of authorized member UIDs sharing this workspace."
+          "description": "Bounded list (1-100) of authorized member UIDs sharing this workspace."
         },
         "createdAt": {
           "type": "string",
@@ -347,7 +347,7 @@
           "type": "string",
           "minLength": 0,
           "maxLength": 64,
-          "description": "Invite token used when joining (empty for owner)."
+          "description": "Join token ('auto-main' for automatic 'main' workspace sync, invite ID for custom workspaces, or empty for owner)."
         },
         "createdAt": {
           "type": "string",
@@ -461,7 +461,7 @@
         },
         "memberUids": {
           "type": "array",
-          "description": "Bounded list (1-20) of authorized member UIDs."
+          "description": "Bounded list (1-100) of authorized member UIDs."
         },
         "id": {
           "type": "string",
@@ -642,7 +642,7 @@
         },
         "memberUids": {
           "type": "array",
-          "description": "Bounded list (1-20) of authorized member UIDs."
+          "description": "Bounded list (1-100) of authorized member UIDs."
         },
         "id": {
           "type": "string",

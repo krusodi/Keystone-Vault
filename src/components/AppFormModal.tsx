@@ -182,8 +182,8 @@ export function AppFormModal({
       aria-labelledby="app-form-title"
       className="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-xl sm:my-auto overflow-hidden">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-r from-blue-50/80 via-indigo-50/40 to-white dark:from-indigo-950/30 dark:via-slate-900 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full max-w-2xl bg-white dark:bg-[#172033] border-2 border-[#A7D8F5] dark:border-sky-800/70 rounded-t-[20px] sm:rounded-[20px] shadow-xl sm:my-auto overflow-hidden">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-r from-[#EBF7FE] via-[#FFFCF4] to-[#FFF0F5] dark:from-[#192844] dark:via-[#172033] dark:to-[#241f3a] border-b-2 border-[#A7D8F5]/60 dark:border-slate-800">
           <div className="flex items-center gap-3 min-w-0">
             <AppLogo
               name={name || 'A'}
@@ -195,11 +195,11 @@ export function AppFormModal({
             <div className="min-w-0">
               <h2
                 id="app-form-title"
-                className="text-base font-bold text-slate-900 dark:text-slate-100 truncate"
+                className="text-base font-semibold text-[#334155] dark:text-slate-100 truncate"
               >
                 {editingApp ? `แก้ไข: ${editingApp.name}` : 'เพิ่มแอปใหม่เข้าคลัง'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 ข้อมูลรหัสผ่านจะถูกเข้ารหัสด้วย AES-256-GCM ก่อนบันทึก
               </p>
             </div>
@@ -209,7 +209,7 @@ export function AppFormModal({
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-white/80 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-9 sm:h-9 rounded-[12px] flex items-center justify-center text-slate-500 hover:bg-white/80 dark:hover:bg-slate-800 cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -561,21 +561,21 @@ export function AppFormModal({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t-2 border-[#A7D8F5]/50 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+              className="h-10 px-4 rounded-[14px] text-xs font-medium text-[#334155] dark:text-slate-300 hover:bg-[#EBF7FE] dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
             >
               ยกเลิก
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-60 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 cursor-pointer whitespace-nowrap transition-all"
+              className="h-10 px-5 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] disabled:opacity-60 text-white text-xs font-medium shadow-md shadow-[#65C7F7]/35 cursor-pointer whitespace-nowrap transition-all hover:-translate-y-0.5"
             >
               {isSaving
-                ? 'กำลังเข้ารหัส...'
+                ? 'กำลังบันทึก...'
                 : editingApp
                   ? 'บันทึกการเปลี่ยนแปลง'
                   : 'เพิ่มแอปและเข้ารหัส'}

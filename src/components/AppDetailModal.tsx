@@ -45,8 +45,8 @@ export function AppDetailModal({
       aria-labelledby="app-detail-title"
       className="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden max-h-[90dvh] flex flex-col">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-r from-blue-50/80 via-indigo-50/40 to-white dark:from-indigo-950/30 dark:via-slate-900 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
+      <div className="w-full max-w-lg bg-white dark:bg-[#172033] border-2 border-[#A7D8F5] dark:border-sky-800/70 rounded-t-[20px] sm:rounded-[20px] shadow-xl overflow-hidden max-h-[90dvh] flex flex-col">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-r from-[#EBF7FE] via-[#FFFCF4] to-[#FFF0F5] dark:from-[#192844] dark:via-[#172033] dark:to-[#241f3a] border-b-2 border-[#A7D8F5]/60 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <AppLogo
               name={app.name}
@@ -58,7 +58,7 @@ export function AppDetailModal({
             <div className="min-w-0">
               <h2
                 id="app-detail-title"
-                className="text-base font-bold text-slate-900 dark:text-slate-100 truncate"
+                className="text-base font-semibold text-[#334155] dark:text-slate-100 truncate"
               >
                 {app.name}
               </h2>
@@ -129,8 +129,8 @@ export function AppDetailModal({
             <span className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
               รหัสผ่าน (ถอดรหัสในหน่วยความจำ)
             </span>
-            <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <span className="text-sm font-mono text-slate-900 dark:text-slate-100 truncate">
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[12px] bg-[#FFFCF4] dark:bg-slate-950 border-2 border-[#B8E8CE]/75 dark:border-slate-800">
+              <span className="text-sm font-mono text-[#334155] dark:text-slate-100 truncate">
                 {app.credentials.password
                   ? revealPassword
                     ? app.credentials.password
@@ -143,14 +143,14 @@ export function AppDetailModal({
                     type="button"
                     onClick={() => setRevealPassword((v) => !v)}
                     aria-label={revealPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                    className="w-8 h-8 rounded-md flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
+                    className="w-9 h-9 rounded-[10px] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-[#EBF7FE] dark:hover:bg-slate-800 cursor-pointer"
                   >
                     {revealPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                   <button
                     type="button"
                     onClick={() => onCopyPassword(app.credentials.password)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shadow-2xs"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[12px] bg-gradient-to-r from-[#4EC995] to-teal-500 hover:from-[#3EB884] hover:to-teal-600 text-white text-xs font-medium cursor-pointer whitespace-nowrap shadow-xs"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>คัดลอก</span>
@@ -165,7 +165,7 @@ export function AppDetailModal({
               <span className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                 หมายเหตุ / PIN / 2FA
               </span>
-              <p className="px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
+              <p className="px-3.5 py-2.5 rounded-[12px] bg-[#FFFCF4] dark:bg-slate-950 border-2 border-[#FFE69A]/75 dark:border-slate-800 text-xs text-[#334155] dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
                 {app.credentials.notes}
               </p>
             </div>
@@ -182,10 +182,10 @@ export function AppDetailModal({
           </div>
         </div>
 
-        <div className="px-4 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#FFFCF4] dark:bg-slate-950/60 border-t-2 border-[#A7D8F5]/50 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
           {confirmDelete ? (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-red-600 dark:text-red-400 font-medium">
+              <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">
                 ยืนยันลบแอปนี้?
               </span>
               <button
@@ -194,14 +194,14 @@ export function AppDetailModal({
                   onDelete(app.id);
                   onClose();
                 }}
-                className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-2 rounded-[14px] bg-rose-500 hover:bg-rose-600 text-white text-xs font-medium cursor-pointer whitespace-nowrap"
               >
                 ลบถาวร
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                className="px-3.5 py-2 rounded-[14px] text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
               >
                 ไม่ลบ
               </button>
@@ -210,7 +210,7 @@ export function AppDetailModal({
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[14px] text-xs font-medium text-rose-600 hover:bg-[#FFF0F5] dark:text-rose-400 dark:hover:bg-rose-950/40 cursor-pointer whitespace-nowrap"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>ลบรายการ</span>
@@ -223,7 +223,7 @@ export function AppDetailModal({
               onClose();
               onEdit(app);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[14px] border-2 border-[#A7D8F5] dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-[#EBF7FE] dark:hover:bg-slate-800 text-xs font-medium text-[#334155] dark:text-slate-100 cursor-pointer whitespace-nowrap"
           >
             <Pencil className="w-3.5 h-3.5" />
             <span>แก้ไขข้อมูล</span>

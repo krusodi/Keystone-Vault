@@ -81,15 +81,15 @@ export function SecuritySettingsModal({
       aria-labelledby="security-settings-title"
       className="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl shadow-xl sm:my-auto overflow-hidden">
-        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-r from-emerald-50/70 via-sky-50/40 to-white dark:from-emerald-950/25 dark:via-slate-900 dark:to-slate-900 border-b border-slate-200 dark:border-slate-800">
+      <div className="w-full max-w-xl bg-white dark:bg-[#172033] border-2 border-[#B8E8CE] dark:border-emerald-800/70 rounded-t-[20px] sm:rounded-[20px] shadow-xl sm:my-auto overflow-hidden">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-r from-[#ECFBF3] via-[#FFFCF4] to-[#EBF7FE] dark:from-emerald-950/35 dark:via-[#172033] dark:to-[#192844] border-b-2 border-[#B8E8CE]/60 dark:border-slate-800">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-[#4EC995] to-teal-500 text-white flex items-center justify-center shrink-0 shadow-xs">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <h2
               id="security-settings-title"
-              className="text-base font-bold text-slate-900 dark:text-slate-100 truncate"
+              className="text-base font-semibold text-[#334155] dark:text-slate-100 truncate"
             >
               ตั้งค่าความปลอดภัยและการสำรองข้อมูล
             </h2>
@@ -98,7 +98,7 @@ export function SecuritySettingsModal({
             type="button"
             onClick={onClose}
             aria-label="ปิดหน้าต่าง"
-            className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-white/80 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-9 sm:h-9 rounded-[12px] flex items-center justify-center text-slate-500 hover:bg-white/80 dark:hover:bg-slate-800 cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -187,7 +187,7 @@ export function SecuritySettingsModal({
             <button
               type="button"
               onClick={onExportBackup}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-semibold cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-[14px] bg-[#334155] hover:bg-slate-700 dark:bg-[#A7D8F5] dark:hover:bg-[#65C7F7] text-white dark:text-slate-900 text-xs font-medium cursor-pointer whitespace-nowrap"
             >
               <Download className="w-4 h-4" />
               <span>ส่งออก .vault.json</span>
@@ -258,7 +258,7 @@ export function SecuritySettingsModal({
               <button
                 type="submit"
                 disabled={isChangingPw}
-                className="px-4 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-60 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 cursor-pointer whitespace-nowrap transition-all"
+                className="h-10 px-4 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] disabled:opacity-60 text-white text-xs font-medium shadow-md shadow-[#65C7F7]/35 cursor-pointer whitespace-nowrap transition-all hover:-translate-y-0.5"
               >
                 {isChangingPw ? 'กำลังเข้ารหัสคลังใหม่...' : 'อัปเดต Master Password'}
               </button>

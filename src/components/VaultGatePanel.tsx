@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react';
+import mascotChibiImg from '../assets/images/mascot_chibi_student_1797644407067.jpg';
 import { evaluatePasswordStrength } from '../lib/crypto';
 import { getEnvelopeAdmins, isValidEnvelope } from '../lib/storage';
 import type { EncryptedVaultEnvelope, PublicAdminSummary } from '../types/vault';
@@ -91,7 +92,7 @@ export function VaultGatePanel({
     setErrorMsg(null);
 
     if (!masterPassword) {
-      setErrorMsg('กรุณากรอกรหัสผ่าน');
+      setErrorMsg('กรุณากรอกรหัสผ่านก่อนนะ');
       return;
     }
 
@@ -130,7 +131,12 @@ export function VaultGatePanel({
       setMasterPassword('');
       setConfirmPassword('');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'ไม่สามารถเปิดคลังข้อมูลได้');
+      const msg = err instanceof Error ? err.message : '';
+      setErrorMsg(
+        msg
+          ? `${msg} (ลองตรวจสอบรหัสผ่านอีกครั้งนะ)`
+          : 'ลองตรวจสอบรหัสผ่านอีกครั้งนะ'
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -162,27 +168,42 @@ export function VaultGatePanel({
   }
 
   return (
-    <div className="max-w-md mx-auto mt-2 sm:mt-10 bg-white/95 dark:bg-slate-900/95 border border-indigo-100 dark:border-slate-800 rounded-2xl p-5 sm:p-8 shadow-lg shadow-indigo-500/5">
-      <div className="flex items-start sm:items-center gap-3 mb-5">
-        <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/25">
-          {isSetupMode ? (
-            <KeyRound className="w-5 h-5" />
-          ) : (
-            <Lock className="w-5 h-5" />
-          )}
+    <div className="max-w-md mx-auto mt-3 sm:mt-8 bg-white/95 dark:bg-[#172033]/95 border-2 border-[#A7D8F5] dark:border-sky-800/70 rounded-[20px] p-5 sm:p-7 shadow-pastel">
+      <div className="flex flex-col items-center text-center mb-5">
+        <div className="relative mb-3">
+          <div className="w-24 h-24 rounded-[20px] overflow-hidden border-4 border-[#FFE69A]/85 bg-[#EBF7FE] shadow-pastel animate-float-soft">
+            <img
+              src={mascotChibiImg}
+              alt="มาสคอตนักเรียนโรงเรียนบ้านยะบะ (อุปการวิทยา)"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div
+            aria-hidden="true"
+            className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#38BDF8] to-[#65C7F7] text-white flex items-center justify-center shadow-sm border-2 border-white dark:border-slate-800 absolute -bottom-1.5 -right-1.5"
+          >
+            {isSetupMode ? (
+              <KeyRound className="w-4 h-4" />
+            ) : (
+              <Lock className="w-4 h-4" />
+            )}
+          </div>
         </div>
-        <div className="min-w-0">
-          <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">
-            {isImportMode
-              ? 'นำเข้าไฟล์สำรองเข้ารหัส'
-              : isSetupMode
-                ? `ตั้งรหัสผ่าน Admin เพื่อเข้า "${targetMenuTitle}"`
-                : `ปลดล็อกเพื่อเข้า "${targetMenuTitle}"`}
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            เมนูอื่นนอกจากหน้าหลักต้องยืนยันตัวตนและถอดรหัส AES-256-GCM
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold text-[#334155] dark:text-slate-100 leading-snug">
+          {isImportMode
+            ? 'นำเข้าไฟล์สำรองเข้ารหัส'
+            : isSetupMode
+              ? `ตั้งรหัสผ่านคุณครู / แอดมิน`
+              : `ยินดีต้อนรับสู่คลังรหัสครู`}
+        </h2>
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-xs leading-relaxed">
+          {isImportMode
+            ? 'เลือกไฟล์สำรองและกรอกรหัสผ่านเพื่อเปิดคลังข้อมูล'
+            : isSetupMode
+              ? `สร้างรหัสผ่านหลักเพื่อเปิดเมนู "${targetMenuTitle}"`
+              : 'กรอกรหัสผ่านเพื่อจัดการแอปและบัญชีของโรงเรียน'}
+        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -271,7 +292,7 @@ export function VaultGatePanel({
               autoComplete={isSetupMode ? 'new-password' : 'current-password'}
               autoFocus
               placeholder="กรอกรหัสผ่านของคุณ..."
-              className="w-full h-11 pl-3.5 pr-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              className="w-full h-11 pl-3.5 pr-11 rounded-[12px] border-2 border-[#A7D8F5]/85 dark:border-slate-700 bg-[#FFFCF4] dark:bg-slate-950 text-[#334155] dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#65C7F7] focus:border-[#65C7F7]"
             />
             <button
               type="button"
@@ -346,21 +367,21 @@ export function VaultGatePanel({
           </div>
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
           <button
             type="button"
             onClick={onBackToHome}
-            className="h-11 sm:h-10 px-4 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+            className="h-11 px-4 rounded-[14px] border-2 border-[#A7D8F5]/80 dark:border-slate-700 text-sm font-medium text-[#334155] dark:text-slate-200 hover:bg-[#EBF7FE] dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap transition-colors"
           >
             กลับหน้าหลัก
           </button>
           <button
             type="submit"
             disabled={isProcessing}
-            className="flex-1 h-11 sm:h-10 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 disabled:opacity-60 text-white text-xs font-semibold shadow-sm shadow-blue-600/25 transition-all cursor-pointer whitespace-nowrap"
+            className="flex-1 h-11 px-4 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] disabled:opacity-60 text-white text-sm font-medium shadow-md shadow-[#65C7F7]/35 transition-all hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
           >
             {isProcessing
-              ? 'กำลังประมวลผล PBKDF2...'
+              ? 'กำลังเปิดคลังรหัส...'
               : isImportMode
                 ? 'ถอดรหัสและนำเข้า Vault'
                 : isSetupMode

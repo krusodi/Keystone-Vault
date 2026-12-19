@@ -21,12 +21,15 @@ import {
   Search,
   Settings,
   SlidersHorizontal,
+  Sparkles,
   Star,
   Sun,
   Trash2,
   User,
   X,
 } from 'lucide-react';
+import heroBannerImg from './assets/images/hero_mascot_banner_1797644405710.jpg';
+import schoolSuppliesImg from './assets/images/kawaii_school_supplies_1797644403569.jpg';
 import { AppDetailModal } from './components/AppDetailModal';
 import { AppFormModal } from './components/AppFormModal';
 import { AppLogo } from './components/AppLogo';
@@ -428,7 +431,7 @@ export default function App() {
         lastDeviceHeartbeat = Date.now();
         if (cancelled) return;
 
-        let [cloud, members, invites] = await Promise.all([
+        const [cloud, members, invites] = await Promise.all([
           fetchCloudWorkspaceState(uid, access.workspaceId),
           listWorkspaceMembers(uid, access.workspaceId, access.isOwner).catch(() => []),
           access.isOwner
@@ -436,16 +439,6 @@ export default function App() {
             : Promise.resolve([]),
         ]);
         if (cancelled) return;
-
-        if (access.isOwner && invites.length === 0) {
-          const initialInvite = await createWorkspaceInvite(
-            uid,
-            access.workspaceId
-          ).catch(() => null);
-          if (initialInvite && !cancelled) {
-            invites = [initialInvite];
-          }
-        }
 
         setWorkspaceMembers(members);
         setWorkspaceInvites(invites);
@@ -1664,10 +1657,55 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f8fc] bg-[radial-gradient(ellipse_at_top_left,_rgba(59,130,246,0.12),_transparent_50%),radial-gradient(ellipse_at_top_right,_rgba(16,185,129,0.09),_transparent_45%),radial-gradient(ellipse_at_bottom,_rgba(139,92,246,0.07),_transparent_55%)] dark:bg-[#070b14] dark:bg-[radial-gradient(ellipse_at_top_left,_rgba(59,130,246,0.16),_transparent_50%),radial-gradient(ellipse_at_top_right,_rgba(16,185,129,0.10),_transparent_45%),radial-gradient(ellipse_at_bottom,_rgba(99,102,241,0.10),_transparent_55%)] text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="kawaii-bg relative min-h-screen text-[#334155] dark:text-slate-100 flex flex-col overflow-x-hidden">
+      {/* Subtle cute school sky decorations (non-interactive background layer) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none fixed inset-0 overflow-hidden z-0 opacity-70 dark:opacity-20"
+      >
+        {/* Smiling Sun top-right */}
+        <svg
+          className="absolute -top-6 right-8 w-28 h-28 hidden sm:block animate-float-soft"
+          viewBox="0 0 120 120"
+          fill="none"
+        >
+          <circle cx="60" cy="60" r="28" fill="#FFE69A" />
+          <circle cx="60" cy="60" r="36" stroke="#FFE69A" strokeWidth="4" strokeDasharray="8 10" />
+          <circle cx="51" cy="56" r="2.5" fill="#92400E" />
+          <circle cx="69" cy="56" r="2.5" fill="#92400E" />
+          <path d="M53 65c2.5 3.5 11.5 3.5 14 0" stroke="#92400E" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="46" cy="63" r="3.5" fill="#FFBFD3" fillOpacity="0.85" />
+          <circle cx="74" cy="63" r="3.5" fill="#FFBFD3" fillOpacity="0.85" />
+        </svg>
+        {/* Soft cloud left */}
+        <svg
+          className="absolute top-28 -left-6 w-36 h-20 hidden md:block"
+          viewBox="0 0 140 80"
+          fill="none"
+        >
+          <path
+            d="M24 62h88c11 0 20-8.5 20-19s-9-19-20-19c-2.5 0-4.9.4-7.1 1.2C100.5 13 89.2 5 76 5c-15.5 0-28.4 11.3-30.8 26.2C42.9 30.4 40.5 30 38 30c-12.1 0-22 9-22 20 0 6.6 3.2 12 8 12z"
+            fill="#FFFFFF"
+            fillOpacity="0.8"
+          />
+        </svg>
+        {/* Soft cloud bottom-right */}
+        <svg
+          className="absolute bottom-10 -right-8 w-44 h-24 hidden lg:block"
+          viewBox="0 0 140 80"
+          fill="none"
+        >
+          <path
+            d="M24 62h88c11 0 20-8.5 20-19s-9-19-20-19c-2.5 0-4.9.4-7.1 1.2C100.5 13 89.2 5 76 5c-15.5 0-28.4 11.3-30.8 26.2C42.9 30.4 40.5 30 38 30c-12.1 0-22 9-22 20 0 6.6 3.2 12 8 12z"
+            fill="#FFFFFF"
+            fillOpacity="0.72"
+          />
+        </svg>
+      </div>
+
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-indigo-100/80 dark:border-slate-800/90">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6">
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#172033]/90 backdrop-blur-md border-b-2 border-[#A7D8F5]/65 dark:border-sky-900/60 shadow-[0_4px_20px_-10px_rgba(101,199,247,0.3)]">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-5">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
@@ -1677,21 +1715,21 @@ export default function App() {
               setMobileMenuOpen(false);
             }}
             title={systemName}
-            className="inline-flex items-center gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
+            className="inline-flex items-center gap-2.5 text-base sm:text-lg font-semibold tracking-tight text-[#334155] dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer min-w-0"
           >
             <span
               aria-hidden="true"
-              className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-xs shadow-indigo-500/25 shrink-0"
+              className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-[#65C7F7] via-[#A7D8F5] to-[#B8E8CE] text-white flex items-center justify-center shadow-sm shadow-[#65C7F7]/35 shrink-0 border-2 border-white dark:border-slate-700"
             >
-              <KeyRound className="w-3.5 h-3.5" />
+              <KeyRound className="w-4 h-4 drop-shadow-2xs" />
             </span>
-            <span className="max-w-[150px] sm:max-w-[220px] truncate">{systemName}</span>
+            <span className="max-w-[160px] sm:max-w-[230px] truncate">{systemName}</span>
           </button>
 
           {/* Zone 2: Top Navigation Links */}
           <nav
             aria-label="เมนูหลัก"
-            className={`${isUnlocked ? 'hidden xl:flex' : 'hidden md:flex'} items-center gap-5 text-sm font-medium`}
+            className={`${isUnlocked ? 'hidden xl:flex' : 'hidden md:flex'} items-center gap-2 text-sm font-medium`}
           >
             <button
               type="button"
@@ -1699,10 +1737,10 @@ export default function App() {
                 setNavFilter({ type: 'home' });
                 setShowAuthGate(false);
               }}
-              className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 navFilter.type === 'home' && !showAuthGate
-                  ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400 font-semibold'
-                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300'
+                  ? 'bg-[#A7D8F5]/40 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200 font-semibold border border-[#65C7F7]/60'
+                  : 'text-[#334155] dark:text-slate-300 hover:bg-[#A7D8F5]/20 dark:hover:bg-slate-800/70'
               }`}
             >
               <Home className="w-4 h-4 shrink-0" />
@@ -1714,10 +1752,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setNavFilter({ type: 'all' })}
-                  className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     navFilter.type === 'all' || navFilter.type === 'category'
-                      ? 'border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400 font-semibold'
-                      : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300'
+                      ? 'bg-[#A7D8F5]/40 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200 font-semibold border border-[#65C7F7]/60'
+                      : 'text-[#334155] dark:text-slate-300 hover:bg-[#A7D8F5]/20 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <LayoutGrid className="w-4 h-4 shrink-0" />
@@ -1727,10 +1765,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setNavFilter({ type: 'favorites' })}
-                  className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     navFilter.type === 'favorites'
-                      ? 'border-amber-500 text-amber-600 dark:border-amber-400 dark:text-amber-400 font-semibold'
-                      : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-300'
+                      ? 'bg-[#FFE69A]/55 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 font-semibold border border-[#FFE69A]'
+                      : 'text-[#334155] dark:text-slate-300 hover:bg-[#FFE69A]/25 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <Star className="w-4 h-4 shrink-0" />
@@ -1740,10 +1778,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setNavFilter({ type: 'recent' })}
-                  className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     navFilter.type === 'recent'
-                      ? 'border-emerald-600 text-emerald-600 dark:border-emerald-400 dark:text-emerald-400 font-semibold'
-                      : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-300'
+                      ? 'bg-[#B8E8CE]/55 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200 font-semibold border border-[#B8E8CE]'
+                      : 'text-[#334155] dark:text-slate-300 hover:bg-[#B8E8CE]/25 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <Clock className="w-4 h-4 shrink-0" />
@@ -1753,10 +1791,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setNavFilter({ type: 'system' })}
-                  className={`inline-flex items-center gap-1.5 py-1 border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     navFilter.type === 'system'
-                      ? 'border-violet-600 text-violet-600 dark:border-violet-400 dark:text-violet-400 font-semibold'
-                      : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-violet-600 dark:hover:text-violet-300'
+                      ? 'bg-[#D8C9FF]/55 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200 font-semibold border border-[#D8C9FF]'
+                      : 'text-[#334155] dark:text-slate-300 hover:bg-[#D8C9FF]/25 dark:hover:bg-slate-800/70'
                   }`}
                 >
                   <SlidersHorizontal className="w-4 h-4 shrink-0" />
@@ -1767,24 +1805,24 @@ export default function App() {
           </nav>
 
           {/* Zone 3: Cloud Sync + Theme Toggle + Vault Auth Action */}
-          <div className={`${isUnlocked ? 'hidden xl:flex' : 'hidden md:flex'} items-center gap-2.5 shrink-0`}>
+          <div className={`${isUnlocked ? 'hidden xl:flex' : 'hidden md:flex'} items-center gap-2 shrink-0`}>
             <button
               type="button"
               onClick={handleQuickCloudAction}
               title="เชื่อมต่อทุกอุปกรณ์แบบ Real-time (Firebase)"
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/30 text-xs font-medium text-sky-700 dark:text-sky-300 hover:bg-sky-100/80 dark:hover:bg-sky-950/60 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] border-2 border-[#A7D8F5] dark:border-sky-800/70 bg-[#EBF7FE] dark:bg-sky-950/40 text-xs font-medium text-sky-800 dark:text-sky-200 hover:bg-[#D8F0FD] dark:hover:bg-sky-900/60 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0 transition-all"
             >
-              <Cloud className="w-3.5 h-3.5" />
-              <span>{firebaseUser ? 'ซิงก์ทุกอุปกรณ์' : 'เชื่อมต่อทุกอุปกรณ์'}</span>
+              <Cloud className="w-4 h-4 text-[#0284C7] dark:text-sky-300" />
+              <span>{firebaseUser ? 'ซิงก์ทุกเครื่อง' : 'เชื่อมต่อทุกเครื่อง'}</span>
             </button>
 
             {isUnlocked && (
               <button
                 type="button"
                 onClick={() => handleProtectedAction('settings')}
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/80 dark:hover:bg-emerald-950/60 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] border-2 border-[#B8E8CE] dark:border-emerald-800/70 bg-[#ECFBF3] dark:bg-emerald-950/40 text-xs font-medium text-emerald-800 dark:text-emerald-200 hover:bg-[#D8F5E5] dark:hover:bg-emerald-900/60 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0 transition-all"
               >
-                <Settings className="w-3.5 h-3.5" />
+                <Settings className="w-4 h-4" />
                 <span>ความปลอดภัย</span>
               </button>
             )}
@@ -1796,16 +1834,16 @@ export default function App() {
                   theme: settings.theme === 'dark' ? 'light' : 'dark',
                 })
               }
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-[14px] border-2 border-[#FFE69A] dark:border-slate-700 bg-[#FFF9E6] dark:bg-slate-800/80 text-xs font-medium text-amber-800 dark:text-slate-200 hover:bg-[#FFF0C2] dark:hover:bg-slate-700 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0 transition-all"
             >
               {settings.theme === 'dark' ? (
                 <>
-                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <Sun className="w-4 h-4 text-amber-400" />
                   <span>โหมดสว่าง</span>
                 </>
               ) : (
                 <>
-                  <Moon className="w-3.5 h-3.5 text-indigo-600" />
+                  <Moon className="w-4 h-4 text-violet-500" />
                   <span>โหมดมืด</span>
                 </>
               )}
@@ -1816,7 +1854,7 @@ export default function App() {
                 type="button"
                 onClick={lockVault}
                 title="ล็อกคลังทันที (⌘L / Ctrl+L)"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[14px] bg-[#334155] hover:bg-slate-700 dark:bg-[#A7D8F5] dark:hover:bg-[#65C7F7] text-white dark:text-slate-900 text-xs font-medium cursor-pointer whitespace-nowrap shrink-0 transition-all hover:-translate-y-0.5 shadow-sm"
               >
                 <Lock className="w-3.5 h-3.5" />
                 <span>
@@ -1830,10 +1868,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowAuthGate(true)}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 cursor-pointer whitespace-nowrap shrink-0 transition-all"
+                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] text-white text-xs font-medium shadow-md shadow-[#65C7F7]/35 cursor-pointer whitespace-nowrap shrink-0 transition-all hover:-translate-y-0.5"
               >
                 <KeyRound className="w-3.5 h-3.5" />
-                <span>เข้าสู่ระบบคลังรหัส</span>
+                <span>สำหรับครู / แอดมิน</span>
               </button>
             )}
           </div>
@@ -1848,28 +1886,28 @@ export default function App() {
                 })
               }
               aria-label={settings.theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
-              className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 flex items-center justify-center text-slate-700 dark:text-slate-200"
+              className="w-11 h-11 rounded-[14px] border-2 border-[#FFE69A] dark:border-slate-700 bg-[#FFF9E6] dark:bg-slate-800/80 flex items-center justify-center text-amber-700 dark:text-slate-200 cursor-pointer"
             >
               {settings.theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-5 h-5 text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4 text-indigo-600" />
+                <Moon className="w-5 h-5 text-violet-500" />
               )}
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
-              className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200"
+              className="w-11 h-11 rounded-[14px] border-2 border-[#A7D8F5] dark:border-slate-700 bg-[#EBF7FE] dark:bg-slate-800 flex items-center justify-center text-sky-800 dark:text-slate-200 cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
         {/* Mobile & Tablet Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className={`${isUnlocked ? 'xl:hidden' : 'md:hidden'} border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 sm:px-6 py-3 space-y-1.5 max-h-[calc(100dvh-3.5rem)] overflow-y-auto`}>
+          <div className={`${isUnlocked ? 'xl:hidden' : 'md:hidden'} border-t-2 border-[#A7D8F5]/50 dark:border-slate-800 bg-white/95 dark:bg-[#172033] px-3.5 sm:px-6 py-3 space-y-2 max-h-[calc(100dvh-4rem)] overflow-y-auto`}>
             <button
               type="button"
               onClick={() => {
@@ -1877,10 +1915,10 @@ export default function App() {
                 setShowAuthGate(false);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${
+              className={`w-full min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-sm font-medium ${
                 navFilter.type === 'home' && !showAuthGate
-                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                  : 'text-slate-700 dark:text-slate-200'
+                  ? 'bg-[#A7D8F5]/40 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200 border border-[#65C7F7]/60'
+                  : 'text-[#334155] dark:text-slate-200'
               }`}
             >
               <Home className="w-4 h-4" />
@@ -1895,10 +1933,10 @@ export default function App() {
                     setNavFilter({ type: 'all' });
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${
+                  className={`w-full min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-sm font-medium ${
                     navFilter.type === 'all' || navFilter.type === 'category'
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                      : 'text-slate-700 dark:text-slate-200'
+                      ? 'bg-[#A7D8F5]/40 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200 border border-[#65C7F7]/60'
+                      : 'text-[#334155] dark:text-slate-200'
                   }`}
                 >
                   <LayoutGrid className="w-4 h-4" />
@@ -1910,10 +1948,10 @@ export default function App() {
                     setNavFilter({ type: 'favorites' });
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${
+                  className={`w-full min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-sm font-medium ${
                     navFilter.type === 'favorites'
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                      : 'text-slate-700 dark:text-slate-200'
+                      ? 'bg-[#FFE69A]/50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border border-[#FFE69A]'
+                      : 'text-[#334155] dark:text-slate-200'
                   }`}
                 >
                   <Star className="w-4 h-4" />
@@ -1925,14 +1963,14 @@ export default function App() {
                     setNavFilter({ type: 'recent' });
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${
+                  className={`w-full min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-sm font-medium ${
                     navFilter.type === 'recent'
-                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
-                      : 'text-slate-700 dark:text-slate-200'
+                      ? 'bg-[#B8E8CE]/50 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200 border border-[#B8E8CE]'
+                      : 'text-[#334155] dark:text-slate-200'
                   }`}
                 >
                   <Clock className="w-4 h-4" />
-                  <span>เปิดใช้งานล่าสุด</span>
+                  <span>ใช้งานล่าสุด</span>
                 </button>
                 <button
                   type="button"
@@ -1940,10 +1978,10 @@ export default function App() {
                     setNavFilter({ type: 'system' });
                     setMobileMenuOpen(false);
                   }}
-                  className={`w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium ${
+                  className={`w-full min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-sm font-medium ${
                     navFilter.type === 'system'
-                      ? 'bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
-                      : 'text-slate-700 dark:text-slate-200'
+                      ? 'bg-[#D8C9FF]/55 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200 border border-[#D8C9FF]'
+                      : 'text-[#334155] dark:text-slate-200'
                   }`}
                 >
                   <SlidersHorizontal className="w-4 h-4" />
@@ -1955,7 +1993,7 @@ export default function App() {
                     setMobileMenuOpen(false);
                     handleProtectedAction('settings');
                   }}
-                  className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200"
+                  className="w-full min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-sm font-medium text-[#334155] dark:text-slate-200"
                 >
                   <Settings className="w-4 h-4" />
                   <span>ความปลอดภัย</span>
@@ -1966,9 +2004,9 @@ export default function App() {
                     lockVault();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold mt-1"
+                  className="w-full min-h-[46px] flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-[14px] bg-[#334155] dark:bg-[#A7D8F5] text-white dark:text-slate-900 text-sm font-medium mt-1"
                 >
-                  <Lock className="w-3.5 h-3.5" />
+                  <Lock className="w-4 h-4" />
                   <span>
                     ล็อกคลังทันที
                     {idleSecondsLeft !== null
@@ -1984,23 +2022,23 @@ export default function App() {
                   setShowAuthGate(true);
                   setMobileMenuOpen(false);
                 }}
-                className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-semibold mt-1 shadow-sm shadow-blue-600/20"
+                className="w-full min-h-[48px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] text-white text-sm font-medium mt-1 shadow-md shadow-[#65C7F7]/30"
               >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>เข้าสู่ระบบคลังรหัส</span>
+                <KeyRound className="w-4 h-4" />
+                <span>สำหรับครู / แอดมิน</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={handleQuickCloudAction}
-              className="w-full min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/40"
+              className="w-full min-h-[46px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-[14px] text-sm font-medium text-sky-800 dark:text-sky-200 bg-[#EBF7FE] dark:bg-sky-950/40"
             >
               <Cloud className="w-4 h-4" />
               <span>
                 {firebaseUser
-                  ? 'ซิงก์ทุกอุปกรณ์แบบ Real-time'
-                  : 'เชื่อมต่อทุกอุปกรณ์ (Firebase)'}
+                  ? 'ซิงก์ทุกเครื่องแบบ Real-time'
+                  : 'เชื่อมต่อทุกเครื่อง (Firebase)'}
               </span>
             </button>
           </div>
@@ -2008,7 +2046,7 @@ export default function App() {
       </header>
 
       {/* Main Content Viewport */}
-      <main className="flex-1 px-3.5 py-4 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-w-7xl w-full mx-auto space-y-4 sm:space-y-5">
+      <main className="relative z-10 flex-1 px-3.5 py-5 sm:p-6 pb-[max(2rem,env(safe-area-inset-bottom))] max-w-7xl w-full mx-auto space-y-5">
         {!showLockGate && navFilter.type !== 'system' && (authError || syncError) && (
           <div
             role="alert"
@@ -2096,24 +2134,24 @@ export default function App() {
           !anonymousAuthDisabled &&
           !showLockGate &&
           navFilter.type === 'home' && (
-            <section className="bg-white/95 dark:bg-slate-900/95 border border-sky-200 dark:border-sky-800/70 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <section className="bg-white/95 dark:bg-[#1a243b]/95 border-2 border-[#A7D8F5] dark:border-sky-800/70 rounded-[20px] p-4 sm:p-5 shadow-pastel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                  <Cloud className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-[14px] bg-[#EBF7FE] dark:bg-sky-950/60 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0">
+                  <Cloud className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                    เชื่อมต่อซิงก์คลาวด์ทุกอุปกรณ์ (ไม่ต้องใช้บัญชี Google)
+                  <h2 className="text-sm font-semibold text-[#334155] dark:text-slate-100">
+                    เชื่อมต่อรายการแอปให้เหมือนกันทุกเครื่อง
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                    กดเชื่อมต่อเพื่อดึงและซิงก์รายการแอปจากฐานข้อมูลเดียวกันแบบ Real-time ได้ทันที
+                    กดปุ่มนี้เพื่อดึงรายการแอปการเรียนรู้ล่าสุดจากคลาวด์ได้ทันที ไม่ต้องล็อกอิน Google
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => void connectWithoutGoogle()}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 shadow-xs transition-all"
+                className="h-11 sm:h-10 px-4 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] text-white text-xs font-medium cursor-pointer whitespace-nowrap shrink-0 shadow-sm shadow-[#65C7F7]/40 transition-all hover:-translate-y-0.5"
               >
                 เชื่อมต่อซิงก์อัตโนมัติ
               </button>
@@ -2121,25 +2159,25 @@ export default function App() {
           )}
 
         {firebaseUser && needsInvitePrompt && (
-          <section className="bg-white/95 dark:bg-slate-900/95 border border-sky-200 dark:border-sky-800/70 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+          <section className="bg-white/95 dark:bg-[#1a243b]/95 border-2 border-[#A7D8F5] dark:border-sky-800/70 rounded-[20px] p-4 sm:p-5 shadow-pastel space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                  <Cloud className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-[14px] bg-[#EBF7FE] dark:bg-sky-950/60 text-[#0284C7] dark:text-sky-300 flex items-center justify-center shrink-0">
+                  <Cloud className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                    พบฐานข้อมูลกลางบน Firebase แล้ว — เชื่อมต่อเครื่องนี้เข้าฐานข้อมูลเดียวกัน
+                  <h2 className="text-sm font-semibold text-[#334155] dark:text-slate-100">
+                    พบฐานข้อมูลกลางแล้ว — เชื่อมต่อเครื่องนี้เข้าด้วยกัน
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                    เปิดลิงก์เชิญจากเครื่องหลัก หรือวางลิงก์/รหัสเชื่อมต่อ (KV-XXXX-XXXX-XXXX) เพื่อดึงและซิงก์รายการแอปแบบ Real-time ให้เหมือนกันทุกเครื่อง (แนะนำ)
+                    เปิดลิงก์เชิญจากเครื่องหลัก หรือวางลิงก์/รหัสเชื่อมต่อ (KV-XXXX-XXXX-XXXX) เพื่อซิงก์รายการแอปให้เหมือนกันทุกเครื่อง
                   </p>
                 </div>
               </div>
             </div>
 
             {inviteJoinError && (
-              <p className="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg px-3 py-2">
+              <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-[12px] px-3 py-2">
                 {inviteJoinError}
               </p>
             )}
@@ -2175,12 +2213,12 @@ export default function App() {
                 onChange={(e) => setInviteCodeInput(e.target.value)}
                 placeholder="วางลิงก์เชิญ หรือกรอกรหัส KV-XXXX-XXXX-XXXX"
                 required
-                className="flex-1 h-10 sm:h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="flex-1 h-11 sm:h-10 px-3.5 rounded-[12px] border-2 border-[#A7D8F5]/80 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-mono text-[#334155] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#65C7F7]"
               />
               <button
                 type="submit"
                 disabled={isJoiningInvite || !inviteCodeInput.trim()}
-                className="h-10 sm:h-9 px-4 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                className="h-11 sm:h-10 px-4 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] disabled:opacity-50 text-white text-xs font-medium cursor-pointer whitespace-nowrap transition-all"
               >
                 {isJoiningInvite ? 'กำลังเชื่อมต่อ...' : 'เชื่อมต่อฐานข้อมูลร่วม'}
               </button>
@@ -2188,23 +2226,100 @@ export default function App() {
                 type="button"
                 disabled={isJoiningInvite}
                 onClick={handleCreateOwnWorkspace}
-                className="h-10 sm:h-9 px-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                className="h-11 sm:h-10 px-4 rounded-[14px] border-2 border-slate-200 dark:border-slate-700 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
               >
-                สร้างฐานข้อมูลส่วนตัวใหม่แทน
+                สร้างฐานข้อมูลใหม่แทน
               </button>
             </form>
+          </section>
+        )}
+
+        {/* Friendly Primary School Welcome Hero on Home View */}
+        {!showLockGate && navFilter.type === 'home' && (
+          <section className="relative overflow-hidden rounded-[20px] border-2 border-[#A7D8F5] dark:border-sky-800/70 bg-gradient-to-br from-[#EBF7FE] via-[#FFFCF4] to-[#FFF0F5] dark:from-[#192844] dark:via-[#172033] dark:to-[#241f3a] p-5 sm:p-7 shadow-pastel">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -left-10 w-36 h-36 rounded-full bg-[#FFE69A]/45 dark:bg-amber-400/10 blur-2xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-10 right-1/3 w-40 h-40 rounded-full bg-[#B8E8CE]/45 dark:bg-emerald-400/10 blur-2xl"
+            />
+
+            <div className="relative grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-5 sm:gap-7 items-center">
+              <div className="space-y-3.5 text-center md:text-left">
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-700 dark:text-sky-300">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span>โรงเรียนบ้านยะบะ (อุปการวิทยา)</span>
+                </div>
+
+                <h1 className="text-2xl sm:text-3xl font-semibold leading-snug text-[#334155] dark:text-white tracking-tight">
+                  สวัสดีนักเรียน! <span className="text-[#0284C7] dark:text-[#65C7F7]">เลือกแอปการเรียนรู้</span> ของเราได้เลย
+                </h1>
+
+                <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto md:mx-0">
+                  กดที่ไอคอนการ์ดด้านล่างเพื่อเข้าใช้งานบทเรียนและเว็บไซต์โรงเรียนได้ง่ายๆ หรือพิมพ์ชื่อแอปในช่องค้นหาด้านล่างนะ
+                </p>
+
+                <div className="pt-1 flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => searchInputRef.current?.focus()}
+                    className="inline-flex items-center gap-2 h-11 px-5 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] text-white text-sm font-medium shadow-md shadow-[#65C7F7]/35 cursor-pointer whitespace-nowrap transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+                  >
+                    <Search className="w-4 h-4" />
+                    <span>ค้นหาแอปของฉัน</span>
+                  </button>
+
+                  {isUnlocked ? (
+                    <button
+                      type="button"
+                      onClick={() => handleProtectedAction('add')}
+                      className="inline-flex items-center gap-2 h-11 px-5 rounded-[14px] border-2 border-[#B8E8CE] bg-[#ECFBF3] hover:bg-[#D8F5E5] dark:bg-emerald-950/50 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-sm font-medium cursor-pointer whitespace-nowrap transition-all hover:-translate-y-0.5"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>เพิ่มแอปใหม่</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowAuthGate(true)}
+                      className="inline-flex items-center gap-2 h-11 px-5 rounded-[14px] border-2 border-[#D8C9FF] bg-white/90 hover:bg-[#F3EEFF] dark:bg-slate-800/80 dark:border-violet-700 text-violet-700 dark:text-violet-200 text-sm font-medium cursor-pointer whitespace-nowrap transition-all hover:-translate-y-0.5"
+                    >
+                      <KeyRound className="w-4 h-4" />
+                      <span>เข้าสู่คลังรหัสครู</span>
+                    </button>
+                  )}
+
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums pl-1">
+                    พร้อมใช้งาน {publicApps.length} แอป
+                  </span>
+                </div>
+              </div>
+
+              <div className="relative mx-auto w-full max-w-[380px] md:max-w-none">
+                <div className="rounded-[20px] overflow-hidden border-4 border-white dark:border-slate-700/90 shadow-pastel bg-gradient-to-br from-[#A7D8F5]/40 to-[#FFE69A]/40 aspect-[16/9]">
+                  <img
+                    src={heroBannerImg}
+                    alt="นักเรียนประถมศึกษาโรงเรียนบ้านยะบะ (อุปการวิทยา) กำลังเรียนรู้ด้วยความสนุกสนาน"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
           </section>
         )}
 
         {/* Workspace Sub-Toolbar */}
         {!showLockGate && navFilter.type === 'system' && (
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
+            <div className="flex items-center gap-2 text-lg font-semibold text-[#334155] dark:text-slate-100">
               <span>ตั้งค่าระบบ</span>
-              <span className="text-indigo-300 dark:text-indigo-700" aria-hidden="true">
+              <span className="text-[#A7D8F5] dark:text-sky-700" aria-hidden="true">
                 /
               </span>
-              <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+              <span className="text-sm font-medium text-sky-700 dark:text-sky-300">
                 ชื่อระบบ &amp; ผู้ดูแล ({adminListWithMeta.length} บัญชี)
               </span>
             </div>
@@ -2212,18 +2327,17 @@ export default function App() {
         )}
 
         {!showLockGate && navFilter.type !== 'system' && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-white/85 dark:bg-[#172033]/85 border-2 border-[#A7D8F5]/60 dark:border-sky-900/50 rounded-[20px] px-4 py-3.5 shadow-xs">
             <div className="flex flex-wrap items-center gap-3 min-w-0">
-              <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-slate-100">
-                <span>{activeTitle}</span>
-                <span className="text-indigo-300 dark:text-indigo-700" aria-hidden="true">
-                  /
+              <div className="flex items-center gap-2 text-base sm:text-lg font-semibold text-[#334155] dark:text-slate-100">
+                <span>
+                  {navFilter.type === 'home' ? 'แอปการเรียนรู้ทั้งหมด' : activeTitle}
                 </span>
-                <span className="text-xs font-mono tabular-nums font-medium text-indigo-600 dark:text-indigo-400">
-                  {navFilter.type === 'home'
+                <span className="text-xs font-mono tabular-nums font-medium text-sky-700 dark:text-sky-300">
+                  ({navFilter.type === 'home'
                     ? filteredHomeApps.length
                     : filteredVaultApps.length}{' '}
-                  รายการ
+                  แอป)
                 </span>
               </div>
 
@@ -2239,7 +2353,7 @@ export default function App() {
                       setNavFilter({ type: 'category', category: val });
                     }
                   }}
-                  className="h-10 sm:h-9 w-full sm:w-auto px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="h-11 sm:h-10 w-full sm:w-auto px-3.5 rounded-[12px] border-2 border-[#A7D8F5]/80 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-[#334155] dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#65C7F7]"
                 >
                   <option value="">ทุกหมวดหมู่ ({vaultApps.length})</option>
                   {allCategories.map((cat) => (
@@ -2252,8 +2366,8 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
-              <div className="relative flex-1 min-w-0 sm:w-64">
-                <Search className="w-4 h-4 text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="relative flex-1 min-w-0 sm:w-72">
+                <Search className="w-4 h-4 text-[#0284C7] dark:text-sky-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="search"
@@ -2261,22 +2375,22 @@ export default function App() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={
                     navFilter.type === 'home'
-                      ? 'ค้นหาชื่อแอป (⌘K)'
-                      : 'ค้นหาแอป, ลิงก์, อีเมล (⌘K)'
+                      ? 'ค้นหาแอปของฉัน...'
+                      : 'ค้นหาแอป, ลิงก์, อีเมล...'
                   }
-                  className="w-full h-10 sm:h-9 pl-9 pr-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full h-11 sm:h-10 pl-10 pr-3.5 rounded-[12px] border-2 border-[#A7D8F5]/85 dark:border-slate-700 bg-[#FFFCF4] dark:bg-slate-900 text-sm text-[#334155] dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#65C7F7] focus:border-[#65C7F7]"
                 />
               </div>
 
               {isUnlocked && navFilter.type !== 'home' && (
-                <div className="hidden md:flex items-center p-0.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+                <div className="hidden md:flex items-center p-1 rounded-[12px] bg-[#EBF7FE] dark:bg-slate-800/90 border border-[#A7D8F5]/70 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => handleUpdateSettings({ viewMode: 'grid' })}
                     aria-label="มุมมองการ์ด"
-                    className={`w-8 h-8 rounded-md flex items-center justify-center cursor-pointer transition-colors ${
+                    className={`w-9 h-8 rounded-[9px] flex items-center justify-center cursor-pointer transition-colors ${
                       settings.viewMode === 'grid'
-                        ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                        ? 'bg-white dark:bg-slate-900 text-[#0284C7] dark:text-sky-300 shadow-xs'
                         : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
                     }`}
                   >
@@ -2286,9 +2400,9 @@ export default function App() {
                     type="button"
                     onClick={() => handleUpdateSettings({ viewMode: 'table' })}
                     aria-label="มุมมองตาราง"
-                    className={`w-8 h-8 rounded-md flex items-center justify-center cursor-pointer transition-colors ${
+                    className={`w-9 h-8 rounded-[9px] flex items-center justify-center cursor-pointer transition-colors ${
                       settings.viewMode === 'table'
-                        ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                        ? 'bg-white dark:bg-slate-900 text-[#0284C7] dark:text-sky-300 shadow-xs'
                         : 'text-slate-500 hover:text-slate-800 dark:text-slate-400'
                     }`}
                   >
@@ -2301,7 +2415,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleProtectedAction('add')}
-                  className="inline-flex items-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 cursor-pointer whitespace-nowrap shrink-0 transition-all"
+                  className="inline-flex items-center gap-1.5 h-11 sm:h-10 px-4 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] text-white text-sm font-medium shadow-sm shadow-[#65C7F7]/35 cursor-pointer whitespace-nowrap shrink-0 transition-all hover:-translate-y-0.5"
                 >
                   <Plus className="w-4 h-4" />
                   <span>เพิ่มแอปใหม่</span>
@@ -2351,18 +2465,35 @@ export default function App() {
             />
           ) : navFilter.type === 'home' ? (
             filteredHomeApps.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center max-w-lg mx-auto mt-8">
-                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                  {searchQuery ? 'ไม่พบแอปที่ตรงกับคำค้นหา' : 'ยังไม่มีแอปในหน้าหลัก'}
+              <div className="bg-white/95 dark:bg-[#172033]/95 border-2 border-[#A7D8F5] dark:border-sky-800/60 rounded-[20px] p-8 sm:p-10 text-center max-w-md mx-auto mt-4 shadow-pastel">
+                <div className="w-28 h-28 mx-auto mb-4 rounded-[20px] overflow-hidden border-4 border-[#FFE69A]/70 bg-[#FFF9E6] shadow-xs">
+                  <img
+                    src={schoolSuppliesImg}
+                    alt="อุปกรณ์การเรียนน่ารัก"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <h2 className="text-lg font-semibold text-[#334155] dark:text-slate-100">
+                  {searchQuery ? 'ยังหาแอปนี้ไม่เจอเลย' : 'ยังไม่มีแอปในหน้าหลักนะ'}
                 </h2>
-                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
                   {searchQuery
-                    ? 'ลองเปลี่ยนคำค้นหาใหม่อีกครั้ง'
-                    : 'เข้าสู่ระบบคลังรหัสเพื่อเพิ่มรายการแอปของคุณ'}
+                    ? 'ลองพิมพ์คำอื่นดูนะ หรือกดล้างคำค้นหา'
+                    : 'คุณครูสามารถเข้าสู่คลังรหัสครูเพื่อเพิ่มแอปให้นักเรียนได้'}
                 </p>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="mt-4 h-11 px-5 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] text-white text-sm font-medium cursor-pointer shadow-sm"
+                  >
+                    แสดงแอปทั้งหมด
+                  </button>
+                )}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">
                 {filteredHomeApps.map((app) => {
                   const urlCheck = validateTargetUrl(app.target_url);
                   const theme = getCategoryTheme(app.category);
@@ -2370,7 +2501,7 @@ export default function App() {
                     return (
                       <div
                         key={app.id}
-                        className="relative overflow-hidden bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 min-h-[124px] sm:min-h-[140px] flex flex-col items-center justify-center text-center gap-3 opacity-60"
+                        className="relative overflow-hidden bg-white/80 dark:bg-slate-900/80 border-2 border-slate-200 dark:border-slate-800 rounded-[20px] p-4 sm:p-5 min-h-[144px] sm:min-h-[158px] flex flex-col items-center justify-center text-center gap-3 opacity-60"
                       >
                         <AppLogo
                           name={app.name}
@@ -2379,7 +2510,7 @@ export default function App() {
                           targetUrl={app.target_url}
                           size="lg"
                         />
-                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 line-clamp-2">
+                        <span className="text-[15px] font-semibold text-[#334155] dark:text-slate-100 line-clamp-2">
                           {app.name}
                         </span>
                       </div>
@@ -2393,13 +2524,13 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => handleLaunchPublicApp(app)}
-                      className={`group relative overflow-hidden bg-white/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 min-h-[124px] sm:min-h-[140px] flex flex-col items-center justify-center text-center gap-3 transition-all hover:-translate-y-1 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${theme.tileHoverClass}`}
+                      className={`group relative overflow-hidden bg-white/95 dark:bg-[#1a243b]/95 border-2 ${theme.tileBorderClass} rounded-[20px] p-4 sm:p-5 min-h-[144px] sm:min-h-[158px] flex flex-col items-center justify-center text-center gap-3 shadow-pastel transition-all duration-200 hover:-translate-y-1.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#65C7F7] ${theme.tileHoverClass}`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${theme.topBarClass} opacity-75 group-hover:opacity-100 transition-opacity`}
+                        className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.topBarClass} opacity-90 group-hover:opacity-100 transition-opacity`}
                       />
-                      <div className={`rounded-2xl transition-all ${theme.iconGlowClass}`}>
+                      <div className={`rounded-[18px] transition-all duration-200 group-hover:scale-105 ${theme.iconGlowClass}`}>
                         <AppLogo
                           name={app.name}
                           logoType={app.logo_type}
@@ -2408,7 +2539,7 @@ export default function App() {
                           size="lg"
                         />
                       </div>
-                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 transition-colors line-clamp-2">
+                      <span className="text-[15px] font-semibold text-[#334155] dark:text-slate-100 transition-colors line-clamp-2 leading-snug">
                         {app.name}
                       </span>
                     </a>
@@ -2417,26 +2548,31 @@ export default function App() {
               </div>
             )
           ) : filteredVaultApps.length === 0 ? (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center max-w-lg mx-auto mt-8">
-              <div className="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center mx-auto mb-4">
-                <KeyRound className="w-6 h-6" />
+            <div className="bg-white/95 dark:bg-[#172033]/95 border-2 border-[#A7D8F5] dark:border-sky-800/60 rounded-[20px] p-8 sm:p-10 text-center max-w-md mx-auto mt-6 shadow-pastel">
+              <div className="w-24 h-24 rounded-[18px] overflow-hidden border-4 border-[#B8E8CE]/70 bg-[#ECFBF3] mx-auto mb-4 shadow-xs">
+                <img
+                  src={schoolSuppliesImg}
+                  alt="อุปกรณ์การเรียนน่ารัก"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-lg font-semibold text-[#334155] dark:text-slate-100">
                 {searchQuery
-                  ? 'ไม่พบแอปที่ตรงกับคำค้นหา'
+                  ? 'ยังหาแอปนี้ไม่เจอเลย'
                   : 'ยังไม่มีรายการแอปในหมวดนี้'}
               </h2>
-              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {searchQuery
-                  ? 'ลองเปลี่ยนคำค้นหา หรือเลือกดูรายการจากหมวดหมู่ทั้งหมด'
-                  : 'เพิ่มแอปพลิเคชันที่ใช้บ่อย พร้อมตั้งค่าโลโก้ ลิงก์/Deep Link และบันทึกรหัสผ่านที่เข้ารหัสด้วย AES-256-GCM'}
+                  ? 'ลองเปลี่ยนคำค้นหา หรือเลือกดูจากทุกหมวดหมู่นะ'
+                  : 'เพิ่มแอปการเรียนรู้ที่ใช้บ่อย พร้อมตั้งค่าโลโก้ ลิงก์ และรหัสผ่านที่เข้ารหัสปลอดภัย'}
               </p>
               <div className="mt-5 flex items-center justify-center gap-2">
                 {searchQuery ? (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    className="h-11 px-5 rounded-[14px] border-2 border-[#A7D8F5] text-sm font-medium text-sky-800 dark:text-sky-200 hover:bg-[#EBF7FE] dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
                   >
                     ล้างคำค้นหา
                   </button>
@@ -2447,10 +2583,10 @@ export default function App() {
                       setEditingApp(null);
                       setFormModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 h-11 px-5 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] text-white text-sm font-medium shadow-sm cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>เพิ่มแอปแรกของคุณ</span>
+                    <span>เพิ่มแอปแรกของเรา</span>
                   </button>
                 )}
               </div>
@@ -2458,11 +2594,11 @@ export default function App() {
           ) : (
             <>
               {settings.viewMode === 'table' && (
-                <div className="hidden md:block bg-white/95 dark:bg-slate-900/95 border border-slate-200/90 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
+                <div className="hidden md:block bg-white/95 dark:bg-[#172033]/95 border-2 border-[#A7D8F5]/70 dark:border-slate-800 rounded-[20px] overflow-hidden shadow-pastel">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 bg-gradient-to-r from-slate-50 via-blue-50/50 to-indigo-50/40 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/30">
+                        <tr className="border-b-2 border-[#A7D8F5]/50 dark:border-slate-800 text-xs font-semibold text-[#334155] dark:text-slate-200 bg-gradient-to-r from-[#EBF7FE] via-[#FFFCF4] to-[#FFF0F5] dark:from-slate-900 dark:via-[#172033] dark:to-sky-950/30">
                           <th className="py-3 px-4">แอปพลิเคชัน</th>
                           <th className="py-3 px-4">หมวดหมู่</th>
                           <th className="py-3 px-4">ชื่อผู้ใช้ / อีเมล</th>
@@ -2511,11 +2647,11 @@ export default function App() {
                                       onClick={() =>
                                         handleCopyText(
                                           app.credentials.username,
-                                          `คัดลอกชื่อผู้ใช้ของ ${app.name} แล้ว`,
+                                          `คัดลอกอีเมล / ชื่อผู้ใช้ของ ${app.name} สำเร็จแล้ว!`,
                                           false
                                         )
                                       }
-                                      className="px-2.5 py-1.5 rounded-md border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/30 text-xs font-medium text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-950/60 cursor-pointer whitespace-nowrap transition-colors"
+                                      className="px-3 py-1.5 rounded-[12px] border border-[#A7D8F5] dark:border-sky-800/70 bg-[#EBF7FE] dark:bg-sky-950/30 text-xs font-medium text-sky-800 dark:text-sky-300 hover:bg-[#D8F0FD] dark:hover:bg-sky-950/60 cursor-pointer whitespace-nowrap transition-colors"
                                     >
                                       คัดลอกผู้ใช้
                                     </button>
@@ -2526,11 +2662,11 @@ export default function App() {
                                       onClick={() =>
                                         handleCopyText(
                                           app.credentials.password,
-                                          `คัดลอกรหัสผ่านของ ${app.name} แล้ว`,
+                                          `คัดลอกรหัสผ่านของ ${app.name} สำเร็จแล้ว!`,
                                           true
                                         )
                                       }
-                                      className="px-2.5 py-1.5 rounded-md border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 cursor-pointer whitespace-nowrap transition-colors"
+                                      className="px-3 py-1.5 rounded-[12px] border border-[#B8E8CE] dark:border-emerald-800/70 bg-[#ECFBF3] dark:bg-emerald-950/30 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:bg-[#D8F5E5] dark:hover:bg-emerald-950/60 cursor-pointer whitespace-nowrap transition-colors"
                                     >
                                       คัดลอกรหัส
                                     </button>
@@ -2618,15 +2754,15 @@ export default function App() {
                           setDraggedId(null);
                           setDragOverId(null);
                         }}
-                        className={`group relative overflow-hidden bg-white/95 dark:bg-slate-900/95 border rounded-xl p-4 flex flex-col justify-between transition-all hover:shadow-md ${
+                        className={`group relative overflow-hidden bg-white/95 dark:bg-[#1a243b]/95 border-2 rounded-[20px] p-4 sm:p-5 flex flex-col justify-between shadow-pastel transition-all hover:-translate-y-0.5 hover:shadow-pastel-hover ${
                           isDragOver
-                            ? 'border-indigo-500 ring-2 ring-indigo-500/25'
-                            : 'border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                            ? 'border-[#65C7F7] ring-4 ring-[#A7D8F5]/50'
+                            : theme.tileBorderClass
                         }`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${theme.topBarClass} opacity-85`}
+                          className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.topBarClass} opacity-95`}
                         />
 
                         <div>
@@ -2730,12 +2866,12 @@ export default function App() {
                               onClick={() =>
                                 handleCopyText(
                                   app.credentials.username,
-                                  `คัดลอกชื่อผู้ใช้ของ ${app.name} แล้ว`,
+                                  `คัดลอกอีเมล / ชื่อผู้ใช้ของ ${app.name} สำเร็จแล้ว!`,
                                   false
                                 )
                               }
                               title="คัดลอกชื่อผู้ใช้"
-                              className="inline-flex items-center gap-1 h-10 sm:h-8 px-2.5 rounded-lg border border-sky-200 dark:border-sky-800/70 bg-sky-50/70 dark:bg-sky-950/30 text-xs font-medium text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-950/60 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap transition-colors"
+                              className="inline-flex items-center gap-1 h-10 sm:h-9 px-3 rounded-[12px] border border-[#A7D8F5] dark:border-sky-800/70 bg-[#EBF7FE] dark:bg-sky-950/30 text-xs font-medium text-sky-800 dark:text-sky-300 hover:bg-[#D8F0FD] dark:hover:bg-sky-950/60 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap transition-colors"
                             >
                               <User className="w-3.5 h-3.5" />
                               <span>ผู้ใช้</span>
@@ -2747,12 +2883,12 @@ export default function App() {
                               onClick={() =>
                                 handleCopyText(
                                   app.credentials.password,
-                                  `คัดลอกรหัสผ่านของ ${app.name} แล้ว`,
+                                  `คัดลอกรหัสผ่านของ ${app.name} สำเร็จแล้ว!`,
                                   true
                                 )
                               }
                               title="คัดลอกรหัสผ่าน (ล้างอัตโนมัติ)"
-                              className="inline-flex items-center gap-1 h-10 sm:h-8 px-2.5 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap transition-colors"
+                              className="inline-flex items-center gap-1 h-10 sm:h-9 px-3 rounded-[12px] border border-[#B8E8CE] dark:border-emerald-800/70 bg-[#ECFBF3] dark:bg-emerald-950/30 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:bg-[#D8F5E5] dark:hover:bg-emerald-950/60 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap transition-colors"
                             >
                               <Copy className="w-3.5 h-3.5" />
                               <span>รหัส</span>
@@ -2763,7 +2899,7 @@ export default function App() {
                               onClick={() => setDetailApp(app)}
                               title="ดูรายละเอียด"
                               aria-label={`ดูรายละเอียด ${app.name}`}
-                              className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300 cursor-pointer transition-colors"
+                              className="w-10 h-10 sm:w-9 sm:h-9 rounded-[12px] border border-[#D8C9FF] dark:border-slate-700 bg-[#F3EEFF] dark:bg-slate-800/60 flex items-center justify-center text-violet-700 dark:text-violet-300 hover:bg-[#E7DCFF] cursor-pointer transition-colors"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>
@@ -2776,7 +2912,7 @@ export default function App() {
                               }}
                               title="แก้ไขข้อมูลแอป"
                               aria-label={`แก้ไข ${app.name}`}
-                              className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 flex items-center justify-center text-amber-600 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60 cursor-pointer transition-colors"
+                              className="w-10 h-10 sm:w-9 sm:h-9 rounded-[12px] border border-[#FFE69A] dark:border-amber-800/70 bg-[#FFF9E6] dark:bg-amber-950/30 flex items-center justify-center text-amber-700 dark:text-amber-300 hover:bg-[#FFF0C2] cursor-pointer transition-colors"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -2786,7 +2922,7 @@ export default function App() {
                               onClick={() => setPendingDeleteApp(app)}
                               title="ลบแอป"
                               aria-label={`ลบ ${app.name}`}
-                              className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/30 flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-950/60 cursor-pointer transition-colors"
+                              className="w-10 h-10 sm:w-9 sm:h-9 rounded-[12px] border border-[#FFBFD3] dark:border-rose-900/60 bg-[#FFF0F5] dark:bg-rose-950/30 flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-[#FFE0EA] cursor-pointer transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -2798,7 +2934,7 @@ export default function App() {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => handleLaunchPublicApp(app)}
-                              className="inline-flex items-center gap-1.5 h-10 sm:h-8 px-3.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold whitespace-nowrap shrink-0 ml-auto shadow-2xs transition-all"
+                              className="inline-flex items-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-[14px] bg-gradient-to-r from-[#38BDF8] to-[#65C7F7] hover:from-[#0EA5E9] hover:to-[#38BDF8] text-white text-xs font-medium whitespace-nowrap shrink-0 ml-auto shadow-sm transition-all hover:-translate-y-0.5"
                             >
                               <span>เปิดแอป</span>
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -2823,13 +2959,13 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 inset-x-3.5 sm:inset-x-auto sm:right-4 z-50 sm:max-w-sm mb-[env(safe-area-inset-bottom)] bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white border border-indigo-500/40 rounded-xl px-4 py-3 shadow-xl shadow-indigo-950/20 flex items-center justify-between gap-4"
+          className="fixed bottom-4 inset-x-3.5 sm:inset-x-auto sm:right-4 z-50 sm:max-w-sm mb-[env(safe-area-inset-bottom)] bg-[#334155]/95 dark:bg-[#1e293b]/95 backdrop-blur-md text-white border-2 border-[#A7D8F5]/70 rounded-[16px] px-4 py-3 shadow-xl flex items-center justify-between gap-4"
         >
           <div className="min-w-0">
-            <p className="text-xs font-semibold truncate">{clipboardNotice.label}</p>
+            <p className="text-sm font-medium truncate">{clipboardNotice.label}</p>
             {clipboardNotice.isSensitive && (
-              <p className="text-xs text-emerald-300 mt-0.5 tabular-nums">
-                ล้าง Clipboard อัตโนมัติใน {clipboardNotice.secondsLeft} วินาที
+              <p className="text-xs text-[#B8E8CE] mt-0.5 tabular-nums">
+                ล้างข้อความอัตโนมัติใน {clipboardNotice.secondsLeft} วินาที
               </p>
             )}
           </div>
@@ -2840,7 +2976,7 @@ export default function App() {
                 navigator.clipboard?.writeText(' ').catch(() => {});
                 setClipboardNotice(null);
               }}
-              className="px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              className="px-3 py-1.5 rounded-[12px] bg-[#4EC995] hover:bg-[#3DB884] text-xs font-medium text-white cursor-pointer whitespace-nowrap shrink-0 transition-colors"
             >
               ล้างทันที
             </button>
@@ -2871,10 +3007,10 @@ export default function App() {
             }}
             onDelete={handleDeleteApp}
             onCopyUsername={(u) =>
-              handleCopyText(u, 'คัดลอกชื่อผู้ใช้แล้ว', false)
+              handleCopyText(u, 'คัดลอกอีเมล / ชื่อผู้ใช้สำเร็จแล้ว!', false)
             }
             onCopyPassword={(p) =>
-              handleCopyText(p, 'คัดลอกรหัสผ่านแล้ว', true)
+              handleCopyText(p, 'คัดลอกรหัสผ่านสำเร็จแล้ว!', true)
             }
             onLaunch={handleLaunchPublicApp}
           />
@@ -2898,8 +3034,8 @@ export default function App() {
               aria-modal="true"
               className="fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
             >
-              <div className="w-full max-w-sm bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-xl">
-                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <div className="w-full max-w-sm bg-white dark:bg-[#172033] border-t-2 sm:border-2 border-[#FFBFD3] dark:border-rose-900/60 rounded-t-[20px] sm:rounded-[20px] p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-xl">
+                <h2 className="text-base font-semibold text-[#334155] dark:text-slate-100">
                   ยืนยันลบ "{pendingDeleteApp.name}"?
                 </h2>
                 <p className="mt-2 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -2909,7 +3045,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setPendingDeleteApp(null)}
-                    className="h-11 sm:h-9 px-4 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    className="h-11 sm:h-10 px-4 rounded-[14px] text-xs font-medium text-[#334155] dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
                   >
                     ยกเลิก
                   </button>
@@ -2920,7 +3056,7 @@ export default function App() {
                       setPendingDeleteApp(null);
                       await handleDeleteApp(idToDelete);
                     }}
-                    className="h-11 sm:h-9 px-4 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer whitespace-nowrap"
+                    className="h-11 sm:h-10 px-4 rounded-[14px] text-xs font-medium bg-rose-500 hover:bg-rose-600 text-white cursor-pointer whitespace-nowrap"
                   >
                     ลบถาวร
                   </button>

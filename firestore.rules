@@ -157,7 +157,7 @@ service cloud.firestore {
     function isValidUidList(listVal) {
       return listVal is list &&
         listVal.size() >= 1 &&
-        listVal.size() <= 20 &&
+        listVal.size() <= 100 &&
         isValidId(listVal[0]);
     }
 
@@ -402,6 +402,7 @@ service cloud.firestore {
 
     match /workspaces/{workspaceId} {
       allow get: if isValidId(workspaceId) && isWorkspaceAuthUser() && (
+        workspaceId == 'main' ||
         existing().ownerId == request.auth.uid ||
         request.auth.uid in existing().memberUids ||
         exists(/databases/$(database)/documents/workspaces/$(workspaceId)/members/$(request.auth.uid))
@@ -472,7 +473,13 @@ service cloud.firestore {
               incoming().role == 'owner' &&
               isWorkspaceOwner(workspaceId)
             ) ||
-            // Secondary device/user joining with valid active invite token
+            // Secondary device auto-joining the shared 'main' workspace without invite token
+            (
+              workspaceId == 'main' &&
+              incoming().role == 'member' &&
+              incoming().inviteToken == 'auto-main'
+            ) ||
+            // Secondary device/user joining custom workspace with valid active invite token
             (
               incoming().role == 'member' &&
               incoming().inviteToken.size() >= 8 &&

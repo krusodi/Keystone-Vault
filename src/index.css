@@ -1,9 +1,22 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --pastel-baby-blue: #A7D8F5;
+  --pastel-sky-blue: #65C7F7;
+  --pastel-yellow: #FFE69A;
+  --pastel-pink: #FFBFD3;
+  --pastel-mint: #B8E8CE;
+  --pastel-lavender: #D8C9FF;
+  --pastel-peach: #FFD2B5;
+  --pastel-cream: #FFFCF4;
+  --pastel-text: #334155;
+}
+
 @layer base {
   :root {
-    font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+    font-family: 'Kanit', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    color: var(--pastel-text);
   }
 
   html,
@@ -14,8 +27,15 @@
   button,
   a,
   select,
-  input {
+  input,
+  textarea {
     touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
   }
 
   code,
@@ -27,6 +47,68 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Pastel school playground canvas with gentle clouds, stars, and dots */
+.kawaii-bg {
+  background-color: #FFFCF4;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 8% 8%, rgba(167, 216, 245, 0.42), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 92% 10%, rgba(255, 230, 154, 0.42), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 88% 86%, rgba(255, 191, 211, 0.30), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 10% 88%, rgba(184, 232, 206, 0.34), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 50% 52%, rgba(216, 201, 255, 0.22), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none'%3E%3Cpath d='M36 28l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z' fill='%23FFE69A' fill-opacity='0.55'/%3E%3Ccircle cx='142' cy='38' r='4' fill='%23FFBFD3' fill-opacity='0.48'/%3E%3Ccircle cx='98' cy='112' r='3' fill='%23A7D8F5' fill-opacity='0.55'/%3E%3Ccircle cx='28' cy='138' r='3.5' fill='%23B8E8CE' fill-opacity='0.55'/%3E%3Cpath d='M138 128l1.7 3.5 3.8.5-2.7 2.7.6 3.8-3.4-1.8-3.4 1.8.6-3.8-2.7-2.7 3.8-.5z' fill='%23D8C9FF' fill-opacity='0.55'/%3E%3Cpath d='M78 58c0-3.3 2.7-6 6-6 2.1 0 3.9 1.1 5 2.7.5-.1 1-.2 1.5-.2 2.8 0 5 2.2 5 5s-2.2 5-5 5H82c-2.2 0-4-1.8-4-4 0-1 .4-1.9 1-2.5z' fill='%23FFFFFF' fill-opacity='0.65'/%3E%3Crect x='110' y='74' width='6' height='6' rx='1.5' transform='rotate(20 113 77)' fill='%23FFD2B5' fill-opacity='0.52'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-size: auto, auto, auto, auto, auto, 180px 180px;
+}
+
+.dark .kawaii-bg {
+  background-color: #11192a;
+  background-image:
+    radial-gradient(ellipse 60% 45% at 8% 8%, rgba(101, 199, 247, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 92% 10%, rgba(255, 230, 154, 0.10), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 88% 86%, rgba(255, 191, 211, 0.10), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 10% 88%, rgba(184, 232, 206, 0.10), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 50% 52%, rgba(216, 201, 255, 0.09), transparent 65%);
+  background-repeat: no-repeat;
+}
+
+.shadow-pastel {
+  box-shadow:
+    0 8px 24px -8px rgba(101, 199, 247, 0.22),
+    0 3px 10px -2px rgba(51, 65, 85, 0.06);
+}
+
+.dark .shadow-pastel {
+  box-shadow:
+    0 10px 28px -10px rgba(0, 0, 0, 0.45),
+    0 2px 8px -2px rgba(0, 0, 0, 0.3);
+}
+
+.shadow-pastel-hover {
+  box-shadow:
+    0 14px 30px -8px rgba(101, 199, 247, 0.32),
+    0 6px 14px -4px rgba(51, 65, 85, 0.08);
+}
+
+.dark .shadow-pastel-hover {
+  box-shadow:
+    0 14px 32px -10px rgba(101, 199, 247, 0.22),
+    0 6px 16px -4px rgba(0, 0, 0, 0.42);
+}
+
+@keyframes float-soft {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float-soft {
+  animation: float-soft 4.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

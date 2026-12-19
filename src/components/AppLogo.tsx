@@ -53,52 +53,52 @@ export const PRESET_TONES: Array<{
 }> = [
   {
     key: 'cobalt',
-    label: 'น้ำเงินโคบอลต์',
-    bgClass: 'bg-gradient-to-br from-blue-500 to-indigo-600 border-blue-400/40 shadow-sm shadow-blue-500/20',
+    label: 'ฟ้าท้องฟ้า',
+    bgClass: 'bg-gradient-to-br from-[#65C7F7] to-sky-500 border-[#A7D8F5]/80 shadow-sm shadow-[#65C7F7]/30',
     textClass: 'text-white',
-    swatchClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+    swatchClass: 'bg-gradient-to-br from-[#65C7F7] to-sky-500',
   },
   {
     key: 'emerald',
-    label: 'เขียวมรกต',
-    bgClass: 'bg-gradient-to-br from-emerald-500 to-teal-600 border-emerald-400/40 shadow-sm shadow-emerald-500/20',
+    label: 'เขียวมิ้นท์',
+    bgClass: 'bg-gradient-to-br from-[#52C997] to-teal-500 border-[#B8E8CE] shadow-sm shadow-[#B8E8CE]/60',
     textClass: 'text-white',
-    swatchClass: 'bg-gradient-to-br from-emerald-500 to-teal-600',
+    swatchClass: 'bg-gradient-to-br from-[#52C997] to-teal-500',
   },
   {
     key: 'violet',
-    label: 'ม่วงไวโอเล็ต',
-    bgClass: 'bg-gradient-to-br from-violet-500 to-purple-600 border-violet-400/40 shadow-sm shadow-violet-500/20',
+    label: 'ม่วงลาเวนเดอร์',
+    bgClass: 'bg-gradient-to-br from-[#A78BFA] to-[#8B7CF6] border-[#D8C9FF] shadow-sm shadow-[#D8C9FF]/60',
     textClass: 'text-white',
-    swatchClass: 'bg-gradient-to-br from-violet-500 to-purple-600',
+    swatchClass: 'bg-gradient-to-br from-[#A78BFA] to-[#8B7CF6]',
   },
   {
     key: 'amber',
-    label: 'ส้มอำพัน',
-    bgClass: 'bg-gradient-to-br from-amber-400 to-orange-500 border-amber-300/40 shadow-sm shadow-amber-500/20',
+    label: 'เหลืองพาสเทล',
+    bgClass: 'bg-gradient-to-br from-[#FBBF24] to-[#FB923C] border-[#FFE69A] shadow-sm shadow-[#FFE69A]/70',
     textClass: 'text-white',
-    swatchClass: 'bg-gradient-to-br from-amber-400 to-orange-500',
+    swatchClass: 'bg-gradient-to-br from-[#FBBF24] to-[#FB923C]',
   },
   {
     key: 'rose',
-    label: 'ชมพูโรส',
-    bgClass: 'bg-gradient-to-br from-rose-500 to-pink-600 border-rose-400/40 shadow-sm shadow-rose-500/20',
+    label: 'ชมพูนมสด',
+    bgClass: 'bg-gradient-to-br from-[#F98EB2] to-[#F472B6] border-[#FFBFD3] shadow-sm shadow-[#FFBFD3]/70',
     textClass: 'text-white',
-    swatchClass: 'bg-gradient-to-br from-rose-500 to-pink-600',
+    swatchClass: 'bg-gradient-to-br from-[#F98EB2] to-[#F472B6]',
   },
   {
     key: 'cyan',
-    label: 'ฟ้าไซแอน',
-    bgClass: 'bg-gradient-to-br from-cyan-500 to-sky-600 border-cyan-400/40 shadow-sm shadow-cyan-500/20',
+    label: 'ฟ้าเบบี้บลู',
+    bgClass: 'bg-gradient-to-br from-[#38BDF8] to-[#65C7F7] border-[#A7D8F5] shadow-sm shadow-[#A7D8F5]/70',
     textClass: 'text-white',
-    swatchClass: 'bg-gradient-to-br from-cyan-500 to-sky-600',
+    swatchClass: 'bg-gradient-to-br from-[#38BDF8] to-[#65C7F7]',
   },
   {
     key: 'slate',
-    label: 'เทาสเลต',
-    bgClass: 'bg-gradient-to-br from-slate-600 to-slate-800 border-slate-500/40 shadow-sm shadow-slate-500/20',
+    label: 'เทาอบอุ่น',
+    bgClass: 'bg-gradient-to-br from-slate-500 to-slate-700 border-slate-400/50 shadow-sm shadow-slate-500/20',
     textClass: 'text-white',
-    swatchClass: 'bg-gradient-to-br from-slate-600 to-slate-800',
+    swatchClass: 'bg-gradient-to-br from-slate-500 to-slate-700',
   },
 ];
 
@@ -113,13 +113,13 @@ export function AppLogo({
 
   const sizeClass =
     size === 'sm'
-      ? 'w-9 h-9 rounded-lg'
+      ? 'w-10 h-10 rounded-[12px]'
       : size === 'lg'
-        ? 'w-14 h-14 rounded-2xl'
-        : 'w-11 h-11 rounded-xl';
+        ? 'w-16 h-16 rounded-[18px]'
+        : 'w-12 h-12 rounded-[14px]';
 
   const iconSizeClass =
-    size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-6 h-6' : 'w-5 h-5';
+    size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-7 h-7' : 'w-5 h-5';
 
   let resolvedSrc: string | null = null;
   if (logoType === 'upload' && isSafeImageUrl(logoValue)) {
@@ -137,7 +137,7 @@ export function AppLogo({
   if (resolvedSrc && !imgFailed) {
     return (
       <div
-        className={`${sizeClass} shrink-0 overflow-hidden border border-slate-200/90 bg-white dark:border-slate-700/90 dark:bg-slate-800 shadow-xs flex items-center justify-center transition-shadow`}
+        className={`${sizeClass} shrink-0 overflow-hidden border-2 border-[#A7D8F5]/65 bg-white dark:border-slate-700/90 dark:bg-slate-800 shadow-xs flex items-center justify-center transition-shadow`}
       >
         <img
           src={resolvedSrc}
@@ -158,7 +158,7 @@ export function AppLogo({
 
     return (
       <div
-        className={`${sizeClass} shrink-0 border flex items-center justify-center transition-shadow ${tone.bgClass} ${tone.textClass}`}
+        className={`${sizeClass} shrink-0 border-2 flex items-center justify-center transition-shadow ${tone.bgClass} ${tone.textClass}`}
         aria-label={`ไอคอน ${name}`}
       >
         <Icon className={iconSizeClass} />
@@ -171,8 +171,8 @@ export function AppLogo({
   const gradientClass = getMonogramGradient(name);
   return (
     <div
-      className={`${sizeClass} shrink-0 bg-gradient-to-br ${gradientClass} text-white shadow-xs flex items-center justify-center font-bold ${
-        size === 'lg' ? 'text-lg' : 'text-sm'
+      className={`${sizeClass} shrink-0 bg-gradient-to-br ${gradientClass} text-white shadow-sm flex items-center justify-center font-semibold ${
+        size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-base'
       }`}
       aria-label={`ตัวอักษรย่อ ${name}`}
     >
